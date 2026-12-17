@@ -117,15 +117,20 @@ function findStoredOrder(orderNumber: string | null): Order | null {
 }
 
 // High Contrast colors are based on the original Gift Finder palette.
+
 function ensureHighContrastStyles(): void {
   if (typeof document === 'undefined') return;
-  if (document.getElementById(HIGH_CONTRAST_STYLE_ID)) return;
+
+  const existingStyle = document.getElementById(HIGH_CONTRAST_STYLE_ID);
+  if (existingStyle) existingStyle.remove();
 
   const styleEl = document.createElement('style');
   styleEl.id = HIGH_CONTRAST_STYLE_ID;
 
   styleEl.textContent = `
-    /* Main page background */
+    /* =================================
+       1. Main page background
+    ================================= */
     html.high-contrast-mode,
     html.high-contrast-mode body,
     html.high-contrast-mode #root {
@@ -133,94 +138,166 @@ function ensureHighContrastStyles(): void {
       color: #FFF7FA !important;
     }
 
-    /* App shell */
+    /* App main surfaces */
     html.high-contrast-mode main {
       background-color: #2D2030 !important;
       color: #FFF7FA !important;
     }
 
-    /* Sections and content surfaces */
-    html.high-contrast-mode article,
-    html.high-contrast-mode section,
-    html.high-contrast-mode aside,
-    html.high-contrast-mode fieldset,
-    html.high-contrast-mode [style*="background-color"],
-    html.high-contrast-mode [style*="background:"] {
-      background-color: #38283D !important;
-      border-color: #7656A5 !important;
-    }
-
-    /* Main text */
-    html.high-contrast-mode body,
-    html.high-contrast-mode p,
-    html.high-contrast-mode span,
-    html.high-contrast-mode li,
-    html.high-contrast-mode label {
-      color: #FFF7FA !important;
-    }
-
-    /* Headings */
+    /* =================================
+       2. Text readability
+    ================================= */
     html.high-contrast-mode h1,
     html.high-contrast-mode h2,
     html.high-contrast-mode h3,
     html.high-contrast-mode h4,
-    html.high-contrast-mode strong {
+    html.high-contrast-mode p,
+    html.high-contrast-mode label,
+    html.high-contrast-mode li,
+    html.high-contrast-mode span {
+      color: #FFF7FA;
+    }
+
+    html.high-contrast-mode h1,
+    html.high-contrast-mode h2,
+    html.high-contrast-mode h3,
+    html.high-contrast-mode h4 {
       color: #FFE0E8 !important;
     }
 
-    /* Buttons */
-    html.high-contrast-mode button:not(.contrast-toggle-btn) {
+    /* =================================
+       3. Login and search input fields
+    ================================= */
+    html.high-contrast-mode input,
+    html.high-contrast-mode select,
+    html.high-contrast-mode textarea {
+      background-color: #4B3653 !important;
+      color: #FFFFFF !important;
+      border: 2px solid #B99AD8 !important;
+      border-radius: 12px;
+    }
+
+    html.high-contrast-mode input::placeholder,
+    html.high-contrast-mode textarea::placeholder {
+      color: #E0D2E8 !important;
+      opacity: 1 !important;
+    }
+
+    html.high-contrast-mode input:focus,
+    html.high-contrast-mode select:focus,
+    html.high-contrast-mode textarea:focus {
+      border-color: #FFDE66 !important;
+      outline: 2px solid rgba(255, 222, 102, 0.25) !important;
+    }
+
+    /* =================================
+       4. Cards and gift boxes
+    ================================= */
+    html.high-contrast-mode
+    ul[style*="grid-template-columns"] > li {
+      background-color: #38283D !important;
+      border: 1px solid #7656A5 !important;
+      border-radius: 18px !important;
+    }
+
+    /* White and lavender content boxes only */
+    html.high-contrast-mode
+    div[style*="background-color: rgb(255, 255, 255)"],
+    html.high-contrast-mode
+    div[style*="background-color: rgb(248, 243, 252)"] {
+      background-color: #38283D !important;
+      color: #FFF7FA !important;
+      border-color: #7656A5 !important;
+    }
+
+    /* Gift card text */
+    html.high-contrast-mode li h2,
+    html.high-contrast-mode li h3 {
+      color: #FFE0E8 !important;
+    }
+
+    /* =================================
+       5. Gift Finder progress bar
+    ================================= */
+    html.high-contrast-mode [role="progressbar"] {
+      background-color: #51445A !important;
+      border: 1px solid #B99AD8 !important;
+      border-radius: 999px !important;
+      overflow: hidden;
+    }
+
+    html.high-contrast-mode [role="progressbar"] > div {
+      background-color: #FFDE66 !important;
+      border-radius: 999px !important;
+      transition: width 200ms ease;
+    }
+
+    /* =================================
+       6. Buttons
+    ================================= */
+    html.high-contrast-mode
+    button:not(.contrast-toggle-btn) {
       background-color: #7656A5 !important;
       color: #FFFFFF !important;
       border: 2px solid #B99AD8 !important;
     }
 
-    /* Links */
-    html.high-contrast-mode a {
-      color: #FF9AAF !important;
+    /* Keep yellow buttons yellow */
+    html.high-contrast-mode
+    button[style*="background-color: rgb(255, 222, 102)"] {
+      background-color: #FFDE66 !important;
+      color: #241824 !important;
+      border-color: #FFDE66 !important;
     }
 
-    /* Form controls */
-    html.high-contrast-mode input,
-    html.high-contrast-mode select,
-    html.high-contrast-mode textarea {
-      background-color: #2B1F30 !important;
-      color: #FFFFFF !important;
-      border: 2px solid #B99AD8 !important;
-    }
-
-    html.high-contrast-mode input::placeholder,
-    html.high-contrast-mode textarea::placeholder {
-      color: #D8C5DE !important;
-      opacity: 1 !important;
-    }
-
-    /* Hover states */
-    html.high-contrast-mode button:not(.contrast-toggle-btn):hover,
-    html.high-contrast-mode a:hover {
+    html.high-contrast-mode
+    button:not(.contrast-toggle-btn):hover {
       background-color: #FFDE66 !important;
       color: #241824 !important;
     }
 
-    /* High Contrast toggle button */
-    html.high-contrast-mode .contrast-toggle-btn {
-      background-color: #FF6881 !important;
-      color: #241824 !important;
-      border: 2px solid #FFFFFF !important;
-      font-weight: 700 !important;
+    /* =================================
+       7. Links
+    ================================= */
+    html.high-contrast-mode a {
+      color: #FF9AAF !important;
     }
 
-    /* Disabled controls */
+    /* =================================
+       8. Preserve special colors
+    ================================= */
+    html.high-contrast-mode [style*="color: rgb(101, 191, 166)"] {
+      color: #65BFA6 !important;
+    }
+
+    html.high-contrast-mode [style*="color: rgb(180, 35, 58)"] {
+      color: #FF8A9B !important;
+    }
+
+    /* =================================
+       9. Disabled controls
+    ================================= */
     html.high-contrast-mode button:disabled,
     html.high-contrast-mode input:disabled {
       background-color: #51445A !important;
       color: #D8C5DE !important;
       border-color: #82718D !important;
     }
+
+    /* =================================
+       10. High Contrast toggle
+    ================================= */
+    html.high-contrast-mode .contrast-toggle-btn {
+      background-color: #FF6881 !important;
+      color: #241824 !important;
+      border: 2px solid #FFFFFF !important;
+      font-weight: 700 !important;
+    }
   `;
 
   document.head.appendChild(styleEl);
 }
+
 
 export default function App() {
   const [user, setUser] = useState<AuthUser | null>(() => loadFromStorage(STORAGE_KEYS.user, null, isStoredUser));
