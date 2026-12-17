@@ -143,10 +143,13 @@ function ensureHighContrastStyles(): void {
     html.high-contrast-mode article,
     html.high-contrast-mode section,
     html.high-contrast-mode aside,
-    html.high-contrast-mode fieldset,
-    html.high-contrast-mode [style*="background-color"],
-    html.high-contrast-mode [style*="background:"] {
+    html.high-contrast-mode fieldset {
       background-color: #38283D !important;
+      border-color: #7656A5 !important;
+    }
+
+    /* Keep individually styled cards and chips visually distinct */
+    html.high-contrast-mode [style*="background-color"]:not(button):not(input):not(select):not(textarea) {
       border-color: #7656A5 !important;
     }
 
@@ -184,15 +187,24 @@ function ensureHighContrastStyles(): void {
     html.high-contrast-mode input,
     html.high-contrast-mode select,
     html.high-contrast-mode textarea {
-      background-color: #2B1F30 !important;
-      color: #FFFFFF !important;
+      background-color: #FFF7FA !important;
+      color: #4B2365 !important;
       border: 2px solid #B99AD8 !important;
+      caret-color: #7656A5 !important;
     }
 
     html.high-contrast-mode input::placeholder,
-    html.high-contrast-mode textarea::placeholder {
-      color: #D8C5DE !important;
+    html.high-contrast-mode textarea::placeholder,
+    html.high-contrast-mode select:invalid {
+      color: #74627D !important;
       opacity: 1 !important;
+    }
+
+    html.high-contrast-mode input:focus,
+    html.high-contrast-mode select:focus,
+    html.high-contrast-mode textarea:focus {
+      outline: 3px solid #FFDE66 !important;
+      outline-offset: 2px !important;
     }
 
     /* Hover states */
