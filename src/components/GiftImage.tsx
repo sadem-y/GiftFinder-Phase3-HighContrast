@@ -118,7 +118,7 @@ export function GiftImage({
   }
 
   return (
-    <div style={containerStyle}>
+    <div className="giftfinder-image-frame" style={containerStyle}>
       <img
         key={currentSrc}
         src={currentSrc}
