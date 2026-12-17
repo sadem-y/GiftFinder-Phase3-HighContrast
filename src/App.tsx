@@ -126,17 +126,35 @@ function ensureHighContrastStyles(): void {
 
   styleEl.textContent = `
     /* Richer, balanced plum palette for High Contrast only */
+    html.high-contrast-mode #root > div { background-color: #EBD8E2 !important; }
+    html.high-contrast-mode main > div:not([hidden]) { background-color: #EBD8E2 !important; color: #42214F !important; }
+    html.high-contrast-mode .giftfinder-home-page { background-color: #EBD8E2 !important; color: #42214F !important; }
+    html.high-contrast-mode .giftfinder-product-page { background-color: #EBD8E2 !important; color: #42214F !important; }
+    html.high-contrast-mode .giftfinder-product-page h1,
+    html.high-contrast-mode .giftfinder-product-page h2,
+    html.high-contrast-mode .giftfinder-product-page h3,
+    html.high-contrast-mode .giftfinder-product-page p,
+    html.high-contrast-mode .giftfinder-product-page label,
+    html.high-contrast-mode .giftfinder-product-page li,
+    html.high-contrast-mode .giftfinder-product-page span { color: #42214F !important; }
+    html.high-contrast-mode .giftfinder-product-page section[aria-labelledby="details-fit-title"],
+    html.high-contrast-mode .giftfinder-product-page section[aria-labelledby="details-options-title"] { background-color: #DCC9E0 !important; border-color: #8662A4 !important; }
+    html.high-contrast-mode .giftfinder-product-page li[style*="background-color"] { background-color: #E4D4E8 !important; border-color: #A98ABF !important; }
+    html.high-contrast-mode .giftfinder-product-page input,
+    html.high-contrast-mode .giftfinder-product-page textarea { background-color: #FFFFFF !important; color: #42214F !important; border-color: #8662A4 !important; }
+    html.high-contrast-mode .giftfinder-product-page button { color: #FFFFFF !important; }
+    html.high-contrast-mode .giftfinder-product-page button[style*="background-color: transparent"] { background-color: transparent !important; color: #52336F !important; }
     html.high-contrast-mode,
     html.high-contrast-mode body,
     html.high-contrast-mode #root,
     html.high-contrast-mode main {
-      background-color: #F2E5EC !important;
+      background-color: #EBD8E2 !important;
       color: #42214F !important;
     }
 
     /* Hero gets a visible muted-lavender surface, not a near-black block */
     html.high-contrast-mode section[aria-labelledby="home-banner-title"] {
-      background-color: #DCC9E0 !important;
+      background-color: #D4BEDB !important;
       color: #42214F !important;
       border: 0 !important;
       box-shadow: none !important;
