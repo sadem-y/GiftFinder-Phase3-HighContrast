@@ -103,7 +103,7 @@ export default function HomeView({
   const resultsLabel = visibleGifts.length === 1 ? '1 gift' : `${visibleGifts.length} gifts`;
 
   return (
-    <div style={styles.page}>
+    <div className="giftfinder-home-page" style={styles.page}>
       <div style={styles.column}>
         <header style={styles.header}>
           <div style={styles.avatar} aria-hidden="true">
