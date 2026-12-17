@@ -234,6 +234,25 @@ export default function AIGiftFinderPage({
                         </li>
                       )}
                     </ul>
+                  <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid rgba(118, 86, 165, 0.18)' }}>
+                      <h4 style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700 }}>How your match score is calculated</h4>
+                      <div style={{ display: 'grid', gap: 7 }}>
+                        {match.breakdown.map((criterion) => (
+                          <div key={criterion.label} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8, alignItems: 'center' }}>
+                            <span style={{ fontSize: 12 }}>{criterion.label}</span>
+                            <span style={{ fontSize: 12, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                              {Number(criterion.earned.toFixed(1))} / {criterion.possible} pts
+                            </span>
+                            <div style={{ gridColumn: '1 / -1', height: 6, borderRadius: 999, background: 'rgba(118, 86, 165, 0.14)', overflow: 'hidden' }}>
+                              <div style={{ width: `${(criterion.earned / criterion.possible) * 100}%`, height: '100%', background: COLORS.primary, borderRadius: 999 }} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <p style={{ margin: '8px 0 0', fontSize: 11, color: COLORS.mutedText, lineHeight: 1.4 }}>
+                        The percentage is based on the questions you answered. Optional questions you skipped are not counted.
+                      </p>
+                    </div>
                   </div>
 
                   <div style={styles.resultActions}>
