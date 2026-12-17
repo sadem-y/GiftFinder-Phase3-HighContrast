@@ -77,11 +77,19 @@ export const EMPTY_FINDER_ANSWERS: FinderAnswers = {
 
 // ---------- Matching ----------
 
+export interface MatchCriterion {
+  label: string;
+  earned: number;
+  possible: number;
+}
+
 export interface GiftMatch {
   gift: Gift;
-  /** 0–100 */
+  /** 0–100, based only on the criteria the user answered. */
   score: number;
   reasons: string[];
+  /** Visible point-by-point explanation of the match score. */
+  breakdown: MatchCriterion[];
   /** Shown as a warning, e.g. when the gift is above the budget. */
   caution: string | null;
   aboveBudget: boolean;
@@ -132,51 +140,54 @@ export function scoreGift(gift: Gift, answers: FinderAnswers): GiftMatch {
   let earned = 0;
   let possible = 0;
   const reasons: string[] = [];
+  const breakdown: MatchCriterion[] = [];
+
+  const addCriterion = (label: string, points: number, maxPoints: number) => {
+    earned += points;
+    possible += maxPoints;
+    breakdown.push({ label, earned: points, possible: maxPoints });
+  };
 
   if (answers.recipient) {
-    possible += WEIGHTS.recipient;
-    if (gift.recipient.includes(answers.recipient)) {
-      earned += WEIGHTS.recipient;
-      reasons.push(recipientReason(answers.recipient));
-    }
+    const matched = gift.recipient.includes(answers.recipient);
+    addCriterion('Recipient', matched ? WEIGHTS.recipient : 0, WEIGHTS.recipient);
+    if (matched) reasons.push(recipientReason(answers.recipient));
   }
 
   if (answers.occasion) {
-    possible += WEIGHTS.occasion;
-    if (gift.occasion.includes(answers.occasion)) {
-      earned += WEIGHTS.occasion;
-      reasons.push(occasionReason(answers.occasion));
-    }
+    const matched = gift.occasion.includes(answers.occasion);
+    addCriterion('Occasion', matched ? WEIGHTS.occasion : 0, WEIGHTS.occasion);
+    if (matched) reasons.push(occasionReason(answers.occasion));
   }
 
   if (answers.interests.length > 0) {
-    possible += WEIGHTS.interests;
     const giftInterests = getGiftInterests(gift.id);
     const matched = answers.interests.filter((interest) => giftInterests.includes(interest));
+    const points = (WEIGHTS.interests * matched.length) / answers.interests.length;
+    addCriterion('Interests', points, WEIGHTS.interests);
     if (matched.length > 0) {
-      earned += (WEIGHTS.interests * matched.length) / answers.interests.length;
       const labels = matched.map((interest) => getInterestLabel(interest).toLowerCase());
       reasons.push(`Matches their love of ${joinWithAnd(labels)}`);
     }
   }
 
   if (answers.ageGroup && answers.recipient !== 'Kids') {
-    possible += WEIGHTS.age;
-    if (gift.ageGroup.includes(answers.ageGroup)) {
-      earned += WEIGHTS.age;
-      reasons.push(`Popular with the ${AGE_GROUP_LABELS[answers.ageGroup]} age group`);
-    }
+    const matched = gift.ageGroup.includes(answers.ageGroup);
+    addCriterion('Age group', matched ? WEIGHTS.age : 0, WEIGHTS.age);
+    if (matched) reasons.push(`Popular with the ${AGE_GROUP_LABELS[answers.ageGroup]} age group`);
   }
 
-  possible += WEIGHTS.budget;
   const aboveBudget = gift.price > answers.maxBudget;
   if (isWithinBudget(gift, answers.minBudget, answers.maxBudget)) {
-    earned += WEIGHTS.budget;
+    addCriterion('Budget', WEIGHTS.budget, WEIGHTS.budget);
     reasons.push(`Fits your budget at ${formatPrice(gift.price)}`);
   } else if (gift.price < answers.minBudget) {
-    earned += WEIGHTS.budget / 2;
+    addCriterion('Budget', WEIGHTS.budget / 2, WEIGHTS.budget);
     reasons.push(`Comes in under your budget at ${formatPrice(gift.price)}`);
+  } else {
+    addCriterion('Budget', 0, WEIGHTS.budget);
   }
+
   const caution = aboveBudget ? `A little above your budget at ${formatPrice(gift.price)}` : null;
 
   if (gift.rating >= 4.8) {
@@ -184,7 +195,7 @@ export function scoreGift(gift: Gift, answers: FinderAnswers): GiftMatch {
   }
 
   const score = possible > 0 ? Math.round((earned / possible) * 100) : 0;
-  return { gift, score, reasons, caution, aboveBudget };
+  return { gift, score, reasons, breakdown, caution, aboveBudget };
 }
 
 function compareMatches(a: GiftMatch, b: GiftMatch): number {
