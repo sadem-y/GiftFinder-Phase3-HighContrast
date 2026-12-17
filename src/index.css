@@ -1,5 +1,5 @@
 :root {
-  --text: #6b6375;
+  --text: #482469;
   --text-h: #08060d;
   --bg: #fff;
   --border: #e5e4e7;
@@ -109,4 +109,3 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
-
