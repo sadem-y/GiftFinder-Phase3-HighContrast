@@ -119,9 +119,8 @@ function findStoredOrder(orderNumber: string | null): Order | null {
 }
 
 /* =====================================================
-   SOFT HIGH CONTRAST
-   Preserve original GiftFinder colors and deepen them
-   slightly without flattening cards or components.
+   HIGH CONTRAST MODE
+   Darker GiftFinder brand colors with light input fields.
    ===================================================== */
 
 function ensureHighContrastStyles(): void {
@@ -134,116 +133,149 @@ function ensureHighContrastStyles(): void {
   styleEl.id = HIGH_CONTRAST_STYLE_ID;
 
   styleEl.textContent = `
-    html.high-contrast-mode,
-    html.high-contrast-mode body {
-      background-color: #F8E9ED !important;
+    html.high-contrast-mode {
       color-scheme: light !important;
     }
 
+    html.high-contrast-mode,
+    html.high-contrast-mode body,
     html.high-contrast-mode #root {
-      background-color: #F8E9ED !important;
-      color: #3F1C57 !important;
+      background-color: #F4D1DA !important;
+      color: #24102F !important;
     }
 
-    /* Original pink page background */
+    /* Pink backgrounds */
     html.high-contrast-mode [style*="#FFF0F3"],
     html.high-contrast-mode [style*="#fff0f3"],
     html.high-contrast-mode [style*="255, 240, 243"] {
-      background-color: #F8E9ED !important;
+      background-color: #F4D1DA !important;
     }
 
-    /* Original lavender surfaces */
+    /* Lavender backgrounds */
     html.high-contrast-mode [style*="#F8F3FC"],
     html.high-contrast-mode [style*="#f8f3fc"],
     html.high-contrast-mode [style*="248, 243, 252"] {
-      background-color: #EEE8F5 !important;
+      background-color: #E8D5F0 !important;
     }
 
-    /* White surfaces remain distinct */
+    /* White cards remain white */
     html.high-contrast-mode [style*="#FFFFFF"],
     html.high-contrast-mode [style*="#ffffff"],
     html.high-contrast-mode [style*="255, 255, 255"] {
-      background-color: #F5F1F7 !important;
+      background-color: #FFFFFF !important;
     }
 
-    /* Pale yellow notices */
+    /* Pale yellow surfaces */
     html.high-contrast-mode [style*="#FFF8DB"],
     html.high-contrast-mode [style*="#fff8db"] {
       background-color: #F7EDC9 !important;
     }
 
-    /* Inputs and search fields */
+    /* Main text */
+    html.high-contrast-mode h1,
+    html.high-contrast-mode h2,
+    html.high-contrast-mode h3,
+    html.high-contrast-mode h4,
+    html.high-contrast-mode p,
+    html.high-contrast-mode label,
+    html.high-contrast-mode small,
+    html.high-contrast-mode span {
+      color: #24102F;
+    }
+
+    /* Form fields stay light */
     html.high-contrast-mode input,
     html.high-contrast-mode select,
     html.high-contrast-mode textarea {
-      background-color: #EEE8F5 !important;
-      color: #3F1C57 !important;
-      border-color: #684991 !important;
+      background-color: #FFFFFF !important;
+      color: #24102F !important;
+      border: 2px solid #45205F !important;
       color-scheme: light !important;
     }
 
     html.high-contrast-mode input::placeholder,
     html.high-contrast-mode textarea::placeholder {
-      color: #806D8C !important;
+      color: #6B5A7B !important;
       opacity: 1 !important;
     }
 
     html.high-contrast-mode input:focus,
     html.high-contrast-mode select:focus,
     html.high-contrast-mode textarea:focus {
-      border-color: #684991 !important;
-      outline: 2px solid rgba(104, 73, 145, 0.20) !important;
+      outline: 2px solid #45205F !important;
+      outline-offset: 2px !important;
+      border-color: #45205F !important;
     }
 
-    /* Progress bar track */
+    /* Purple buttons */
+    html.high-contrast-mode button[style*="#7656A5"],
+    html.high-contrast-mode button[style*="#7656a5"],
+    html.high-contrast-mode button[style*="118, 86, 165"] {
+      background-color: #45205F !important;
+      color: #FFFFFF !important;
+      border-color: #45205F !important;
+    }
+
+    /* Pink buttons */
+    html.high-contrast-mode button[style*="#FF6881"],
+    html.high-contrast-mode button[style*="#ff6881"],
+    html.high-contrast-mode button[style*="255, 104, 129"] {
+      background-color: #D9365C !important;
+      color: #FFFFFF !important;
+      border-color: #D9365C !important;
+    }
+
+    /* Yellow buttons */
+    html.high-contrast-mode button[style*="#FFDE66"],
+    html.high-contrast-mode button[style*="#ffde66"],
+    html.high-contrast-mode button[style*="255, 222, 102"] {
+      background-color: #D9A900 !important;
+      color: #24102F !important;
+      border-color: #D9A900 !important;
+    }
+
+    /* Purple and pink borders */
+    html.high-contrast-mode [style*="#7656A5"],
+    html.high-contrast-mode [style*="#7656a5"] {
+      border-color: #45205F !important;
+    }
+
+    html.high-contrast-mode [style*="#FF6881"],
+    html.high-contrast-mode [style*="#ff6881"] {
+      border-color: #D9365C !important;
+    }
+
+    /* Progress bar */
     html.high-contrast-mode [role="progressbar"] {
-      background-color: #E3D9EA !important;
-      border: 1px solid #C9B8D5 !important;
+      background-color: #E8D5F0 !important;
+      border: 1px solid #45205F !important;
       border-radius: 999px !important;
       overflow: hidden !important;
     }
 
-    /* Progress bar fill */
     html.high-contrast-mode [role="progressbar"] > div {
-      background-color: #684991 !important;
+      background-color: #45205F !important;
       border-radius: 999px !important;
-    }
-
-    /* Purple borders */
-    html.high-contrast-mode [style*="#7656A5"],
-    html.high-contrast-mode [style*="#7656a5"] {
-      border-color: #684991;
-    }
-
-    /* Pink borders */
-    html.high-contrast-mode [style*="#FF6881"],
-    html.high-contrast-mode [style*="#ff6881"] {
-      border-color: #F05270;
-    }
-
-    /* Preserve original button backgrounds */
-    html.high-contrast-mode button:not(.contrast-toggle-btn) {
-      filter: brightness(0.97);
-    }
-
-    html.high-contrast-mode button:disabled {
-      opacity: 0.65;
-      filter: none;
     }
 
     /* High Contrast toggle */
     html.high-contrast-mode .contrast-toggle-btn {
-      background-color: #F05270 !important;
-      color: #3F1C57 !important;
-      border: 2px solid #684991 !important;
+      background-color: #D9365C !important;
+      color: #FFFFFF !important;
+      border: 2px solid #45205F !important;
       font-weight: 700 !important;
     }
 
-    /* Keyboard accessibility */
+    /* Disabled controls */
+    html.high-contrast-mode button:disabled {
+      opacity: 0.65 !important;
+    }
+
+    /* Keyboard focus */
     html.high-contrast-mode button:focus-visible,
     html.high-contrast-mode a:focus-visible {
-      outline: 2px solid #684991 !important;
-      outline-offset: 2px !important;
+      outline: 3px solid #45205F !important;
+      outline-offset: 3px !important;
     }
   `;
 
@@ -480,7 +512,7 @@ export default function App() {
   const quickAddToCart = useCallback(
     (gift: Gift) => {
       setCart((previous) => addGiftToCart(previous, gift.id));
-      showToast(\`\${gift.name} added to cart\`, 'View cart', goToCart);
+      showToast(`${gift.name} added to cart`, 'View cart', goToCart);
     },
     [showToast, goToCart],
   );
@@ -495,8 +527,8 @@ export default function App() {
       if (gift) {
         showToast(
           existed
-            ? \`\${gift.name} updated in your cart\`
-            : \`\${gift.name} added to your cart\`,
+            ? `${gift.name} updated in your cart`
+            : `${gift.name} added to your cart`,
         );
       }
     },
@@ -520,7 +552,7 @@ export default function App() {
 
       setCart((previous) => removeCartItem(previous, giftId));
 
-      showToast(\`\${gift ? gift.name : 'Item'} removed from cart\`, 'Undo', () => {
+      showToast(`${gift ? gift.name : 'Item'} removed from cart`, 'Undo', () => {
         setCart((previous) => insertCartItemAt(previous, removed, index));
       });
     },
@@ -587,9 +619,9 @@ export default function App() {
       className="contrast-toggle-btn"
       style={{
         ...styles.contrastBtn,
-        backgroundColor: highContrast ? '#F05270' : '#ffffff',
-        color: highContrast ? '#3F1C57' : COLORS.ink,
-        borderColor: highContrast ? '#684991' : COLORS.ink,
+        backgroundColor: highContrast ? '#D9365C' : '#ffffff',
+        color: highContrast ? '#FFFFFF' : COLORS.ink,
+        borderColor: highContrast ? '#45205F' : COLORS.ink,
       }}
     >
       {highContrast ? 'High Contrast: ON' : 'High Contrast: OFF'}
