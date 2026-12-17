@@ -198,6 +198,19 @@ function ensureHighContrastStyles(): void {
       color: #42214F !important;
     }
 
+    /* Product photo frames remain pure white in both contrast modes. */
+    html.high-contrast-mode .giftfinder-image-frame {
+      background: #FFFFFF !important;
+      background-color: #FFFFFF !important;
+    }
+    /* Filter cards use a gentle lavender surface in High Contrast. */
+    html.high-contrast-mode .giftfinder-filter-card {
+      background: #DCC9E0 !important;
+      background-color: #DCC9E0 !important;
+      border-color: #A98ABF !important;
+      box-shadow: none !important;
+    }
+
     /* Richer plum buttons with white text */
     html.high-contrast-mode button:not(.contrast-toggle-btn):not([aria-label="Search"]) {
       background-color: #68458B !important;
