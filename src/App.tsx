@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { COLORS, FONT_FAMILY, MIN_TOUCH } from '../theme/colors';
@@ -448,7 +449,7 @@ const styles = {
     fontSize: 24,
     fontWeight: 800,
     lineHeight: 1.2,
-    color: '#51485C',
+    color: '#482469',
   },
 
   bannerSubtitle: {
@@ -479,7 +480,7 @@ const styles = {
     margin: '0 0 4px',
     fontSize: 18,
     fontWeight: 700,
-    color: '#51485C',
+    color: '#482469',
   },
 
   filterLabel: {
