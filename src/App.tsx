@@ -121,19 +121,13 @@ function ensureHighContrastStyles(): void {
 
   const styleEl = document.createElement('style');
   styleEl.id = HIGH_CONTRAST_STYLE_ID;
+
   styleEl.textContent = `
     html.high-contrast-mode,
     html.high-contrast-mode body,
     body.high-contrast-mode {
-      background-color: #0b0d12 !important;
+      background-color: #252238 !important;
       color: #ffffff !important;
-    }
-
-    html.high-contrast-mode [style*="background-color"],
-    html.high-contrast-mode [style*="background:"] {
-      background-color: #121620 !important;
-      color: #ffffff !important;
-      border-color: #ffd400 !important;
     }
 
     html.high-contrast-mode button:not(.contrast-toggle-btn),
@@ -141,24 +135,25 @@ function ensureHighContrastStyles(): void {
     html.high-contrast-mode input,
     html.high-contrast-mode select,
     html.high-contrast-mode textarea {
-      background-color: #161b26 !important;
+      background-color: #39324f !important;
       color: #ffffff !important;
-      border: 2px solid #ffd400 !important;
+      border: 2px solid #ffe36e !important;
     }
 
     html.high-contrast-mode button:not(.contrast-toggle-btn):hover,
     html.high-contrast-mode a:hover {
-      background-color: #ffd400 !important;
-      color: #0b0d12 !important;
+      background-color: #ffe36e !important;
+      color: #29223d !important;
     }
 
     html.high-contrast-mode .contrast-toggle-btn {
-      background-color: #ffd400 !important;
-      color: #0b0d12 !important;
+      background-color: #ffe36e !important;
+      color: #29223d !important;
       border: 2px solid #ffffff !important;
       font-weight: 700 !important;
     }
   `;
+
   document.head.appendChild(styleEl);
 }
 
