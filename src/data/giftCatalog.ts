@@ -52,7 +52,7 @@ export const GIFT_CATALOG: Gift[] = [
       'Suitable for birthdays and special events',
       'A popular and loved choice',
     ],
-    image: '/images/luxury-perfume.png',
+    image: 'https://articles.mthqf.com/wp-content/uploads/2025/02/1707929387.png',
     fallbackEmoji: '🌸',
   },
   {
@@ -71,7 +71,7 @@ export const GIFT_CATALOG: Gift[] = [
       'A classic gift for all ages',
       'Perfect for special occasions',
     ],
-    image: '/images/teddy-bear.png',
+    image: 'https://images.rawpixel.com/image_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI0LTAxL3Jhd3BpeGVsb2ZmaWNlMTVfcGhvdG9fb2ZfYV90ZWRkeWJlYXJfdG95c2luZ2xlX3BuZ19pc29sYXRlZF9vbl9kYjdiNDYwYS0yN2NlLTQzY2EtOWIxMC0wMzhhNTlhNTc5ZTVfMS5qcGc.jpg',
     fallbackEmoji: '🧸',
   },
   {
@@ -90,7 +90,7 @@ export const GIFT_CATALOG: Gift[] = [
       'A thoughtful gift for daily use',
       'Ideal for coffee and tea lovers',
     ],
-    image: '/images/cute-mug.png',
+    image: 'https://alamkari.com/cdn/shop/files/alamkari-india-ceramic-bunny-face-sculpted-mug-1153770256.jpg?v=1743669010',
     fallbackEmoji: '☕',
   },
   {
@@ -110,7 +110,7 @@ export const GIFT_CATALOG: Gift[] = [
       'Perfect for birthdays and anniversaries',
       'Beautiful and elegant presentation',
     ],
-    image: '/images/rose-bouquet.png',
+    image: 'https://cdn1.igp.com/f_auto%2Cq_auto%2Ct_pnopt20prodlp/products/p-bunch-of-15-pink-roses-4820-m.jpg',
     fallbackEmoji: '🌹',
   },
   {
@@ -130,7 +130,7 @@ export const GIFT_CATALOG: Gift[] = [
       'Elegant and beautiful design',
       'Perfect for relaxation and self-care',
     ],
-    image: '/images/scented-candle.png',
+    image: 'https://brooklyncandlestudio.com/cdn/shop/files/santa-fe-jar-candle-brooklyn-candle-studio-740438.jpg?crop=center&height=1200&v=1737013738&width=1200',
     fallbackEmoji: '🕯️',
   },
   {
@@ -150,7 +150,7 @@ export const GIFT_CATALOG: Gift[] = [
       'Perfect for special occasions',
       'Beautiful gift box presentation',
     ],
-    image: '/images/chocolate-box.png',
+    image: 'https://www.thanksflowers.com/cdn/shop/files/Chocolates_cec25a4c-1150-471a-8cf9-77ba0dc13652.png?v=1745520405',
     fallbackEmoji: '🍫',
   },
   {
@@ -170,7 +170,7 @@ export const GIFT_CATALOG: Gift[] = [
       'A meaningful gift for someone special',
       'Perfect for birthdays and celebrations',
     ],
-    image: '/images/butterfly-necklace.png',
+    image: 'https://shopstud.in/cdn/shop/files/O1CN014tcIir2AUrHABudUw__2213308878207-0-cib.jpg?v=1735485383&width=416',
     fallbackEmoji: '🦋',
   },
   {
@@ -189,7 +189,7 @@ export const GIFT_CATALOG: Gift[] = [
       'Practical and easy to carry',
       'Perfect for someone special',
     ],
-    image: '/images/pink-handbag.png',
+    image: 'https://static.wixstatic.com/media/ddd1cc_b0b2d46821a5467fb5feb5c80e5df577~mv2.png/v1/fit/w_500%2Ch_500%2Cq_90/file.png',
     fallbackEmoji: '👜',
   },
   {
@@ -212,7 +212,7 @@ export const GIFT_CATALOG: Gift[] = [
       'Great for students and music lovers',
       'A modern and popular choice',
     ],
-    image: '/images/headphones.png',
+    image: 'https://resource.myaiart.io/myaiart/generated/image/a886d73e66c84aac9bd7165d8a52b502.jpg',
     fallbackEmoji: '🎧',
   },
 ];
