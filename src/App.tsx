@@ -1,573 +1,579 @@
+// src/App.tsx
+// App shell: AuthPage until sign-in, then the tabbed app (Home, Gift Finder,
+// Saved & Cart). Product Details, Checkout and Order Confirmation open on top
+// of the tabs. Favorites, cart, orders, last delivery address and the
+// signed-in user are kept in localStorage so a refresh doesn't lose them.
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { COLORS, FONT_FAMILY, MIN_TOUCH } from '../theme/colors';
-import GiftLogo from '../components/GiftLogo';
-import GiftCard from '../components/GiftCard';
-import ChoiceChip from '../components/ChoiceChip';
-import { GIFT_CATALOG, GIFT_CATEGORIES, GIFT_OCCASIONS, GIFT_RECIPIENTS, searchGifts } from '../data/giftCatalog';
-import type { Gift, GiftCategory, GiftOccasion, GiftRecipient } from '../data/giftCatalog';
-import { CATEGORY_EMOJI, OCCASION_EMOJI, RECIPIENT_LABELS, getInitials } from '../utils/giftLabels';
+import { AuthPage } from './pages/AuthPage';
+import type { AuthUser } from './pages/AuthPage';
+import HomeView from './pages/HomeView';
+import AIGiftFinderPage from './pages/AIGiftFinderPage';
+import ProductDetailsPage from './pages/ProductDetailsPage';
+import SavedCartPage from './pages/SavedCartPage';
+import type { SavedCartSection } from './pages/SavedCartPage';
+import CheckoutPage from './pages/CheckoutPage';
+import OrderConfirmationPage from './pages/OrderConfirmationPage';
+import BottomNav from './components/BottomNav';
+import type { AppTab } from './components/BottomNav';
+import Toast from './components/Toast';
+import type { ToastMessage } from './components/Toast';
+import { COLORS, FONT_FAMILY } from './theme/colors';
+import { getGiftById } from './data/giftCatalog';
+import type { Gift } from './data/giftCatalog';
+import type { GiftMatch } from './utils/giftMatching';
+import {
+  addGiftToCart,
+  findCartItem,
+  getCartCount,
+  insertCartItemAt,
+  isCartItemArray,
+  removeCartItem,
+  updateCartItem,
+  upsertCartItem,
+} from './utils/cart';
+import type { CartItem } from './utils/cart';
+import { createOrder, isDeliveryDetails, isOrderArray } from './utils/orders';
+import type { DeliveryDetails, Order, PaymentSummary } from './utils/orders';
+import { isStringArray, loadFromStorage, saveToStorage } from './utils/storage';
 
-type BudgetFilter = 'under-100' | '100-200' | 'over-200';
+const STORAGE_KEYS = {
+  user: 'giftfinder.user',
+  favorites: 'giftfinder.favorites',
+  cart: 'giftfinder.cart',
+  orders: 'giftfinder.orders',
+  lastDelivery: 'giftfinder.lastDelivery',
+  highContrast: 'giftfinder.highContrast',
+} as const;
 
-interface BudgetOption {
-  id: BudgetFilter;
-  label: string;
-  matches: (price: number) => boolean;
+const MAX_STORED_ORDERS = 20;
+const AUTO_CONTRAST_ERROR_THRESHOLD = 2;
+const HIGH_CONTRAST_STYLE_ID = 'giftfinder-high-contrast-runtime-styles';
+
+const PAGE_TITLE_IDS: Record<AppTab, string> = {
+  home: 'home-title',
+  finder: 'finder-title',
+  saved: 'saved-title',
+};
+
+interface DetailState {
+  giftId: string;
+  match?: GiftMatch;
 }
 
-const BUDGET_OPTIONS: BudgetOption[] = [
-  { id: 'under-100', label: 'Under 100 SAR', matches: (price) => price < 100 },
-  { id: '100-200', label: '100 – 200 SAR', matches: (price) => price >= 100 && price <= 200 },
-  { id: 'over-200', label: 'Over 200 SAR', matches: (price) => price > 200 },
-];
-
-const CATEGORY_PILLS: GiftCategory[] = GIFT_CATEGORIES.filter(
-  (category) => category !== 'Under 100 SAR',
-);
-
-export interface HomeViewProps {
-  userName: string;
-  favoriteIds: string[];
-  onToggleFavorite: (giftId: string) => void;
-  onOpenGift: (gift: Gift) => void;
-  onAddToCart: (gift: Gift) => void;
-  onOpenFinder: () => void;
-  gifts?: Gift[];
+interface HistoryDetailState {
+  giftFinderDetail: string;
 }
 
-function SearchIcon() {
+interface HistoryCheckoutState {
+  giftFinderCheckout: true;
+}
+
+interface HistoryConfirmationState {
+  giftFinderConfirmation: string;
+}
+
+function isStoredUser(value: unknown): value is AuthUser | null {
+  if (value === null) return true;
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" stroke={COLORS.primary} strokeWidth="2.2" />
-      <path
-        d="m16.5 16.5 4 4"
-        stroke={COLORS.primary}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    </svg>
+    typeof value === 'object' &&
+    typeof (value as AuthUser).fullName === 'string' &&
+    typeof (value as AuthUser).email === 'string'
   );
 }
 
-function FilterRow({ label, children }: { label: string; children: ReactNode }) {
-  const id = `filter-${label.toLowerCase().replace(/\s+/g, '-')}`;
-
-  return (
-    <div style={{ marginTop: 12 }}>
-      <p id={id} style={styles.filterLabel}>
-        {label}
-      </p>
-      <div role="group" aria-labelledby={id} style={styles.pillRow}>
-        {children}
-      </div>
-    </div>
-  );
+function isStoredBoolean(value: unknown): value is boolean {
+  return typeof value === 'boolean';
 }
 
-export default function HomeView({
-  userName,
-  favoriteIds,
-  onToggleFavorite,
-  onOpenGift,
-  onAddToCart,
-  onOpenFinder,
-  gifts = GIFT_CATALOG,
-}: HomeViewProps) {
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<GiftCategory | null>(null);
-  const [occasion, setOccasion] = useState<GiftOccasion | null>(null);
-  const [recipient, setRecipient] = useState<GiftRecipient | null>(null);
-  const [budget, setBudget] = useState<BudgetFilter | null>(null);
+function readHistoryGiftId(state: unknown): string | null {
+  if (typeof state === 'object' && state !== null && typeof (state as HistoryDetailState).giftFinderDetail === 'string') {
+    return (state as HistoryDetailState).giftFinderDetail;
+  }
+  return null;
+}
 
-  const activeFilterCount = [category, occasion, recipient, budget].filter(
-    (value) => value !== null,
-  ).length;
+function isHistoryCheckout(state: unknown): boolean {
+  return typeof state === 'object' && state !== null && (state as HistoryCheckoutState).giftFinderCheckout === true;
+}
 
-  const hasQuery = query.trim().length > 0;
+function readHistoryOrderNumber(state: unknown): string | null {
+  if (
+    typeof state === 'object' &&
+    state !== null &&
+    typeof (state as HistoryConfirmationState).giftFinderConfirmation === 'string'
+  ) {
+    return (state as HistoryConfirmationState).giftFinderConfirmation;
+  }
+  return null;
+}
 
-  const visibleGifts = useMemo(() => {
-    const budgetOption = BUDGET_OPTIONS.find((option) => option.id === budget);
+function findStoredOrder(orderNumber: string | null): Order | null {
+  if (!orderNumber) return null;
+  const stored = loadFromStorage(STORAGE_KEYS.orders, [], isOrderArray);
+  return stored.find((order) => order.orderNumber === orderNumber) ?? null;
+}
 
-    const filtered = gifts.filter((gift) => {
-      if (category && !gift.category.includes(category)) return false;
-      if (occasion && !gift.occasion.includes(occasion)) return false;
-      if (recipient && !gift.recipient.includes(recipient)) return false;
-      if (budgetOption && !budgetOption.matches(gift.price)) return false;
-      return true;
+function ensureHighContrastStyles(): void {
+  if (typeof document === 'undefined') return;
+  if (document.getElementById(HIGH_CONTRAST_STYLE_ID)) return;
+
+  const styleEl = document.createElement('style');
+  styleEl.id = HIGH_CONTRAST_STYLE_ID;
+  styleEl.textContent = `
+    html.high-contrast-mode,
+    html.high-contrast-mode body,
+    body.high-contrast-mode {
+      background-color: #0b0d12 !important;
+      color: #ffffff !important;
+    }
+
+    html.high-contrast-mode [style*="background-color"],
+    html.high-contrast-mode [style*="background:"] {
+      background-color: #121620 !important;
+      color: #ffffff !important;
+      border-color: #ffd400 !important;
+    }
+
+    html.high-contrast-mode button:not(.contrast-toggle-btn),
+    html.high-contrast-mode a,
+    html.high-contrast-mode input,
+    html.high-contrast-mode select,
+    html.high-contrast-mode textarea {
+      background-color: #161b26 !important;
+      color: #ffffff !important;
+      border: 2px solid #ffd400 !important;
+    }
+
+    html.high-contrast-mode button:not(.contrast-toggle-btn):hover,
+    html.high-contrast-mode a:hover {
+      background-color: #ffd400 !important;
+      color: #0b0d12 !important;
+    }
+
+    html.high-contrast-mode .contrast-toggle-btn {
+      background-color: #ffd400 !important;
+      color: #0b0d12 !important;
+      border: 2px solid #ffffff !important;
+      font-weight: 700 !important;
+    }
+  `;
+  document.head.appendChild(styleEl);
+}
+
+export default function App() {
+  const [user, setUser] = useState<AuthUser | null>(() => loadFromStorage(STORAGE_KEYS.user, null, isStoredUser));
+  const [favorites, setFavorites] = useState<string[]>(() =>
+    loadFromStorage(STORAGE_KEYS.favorites, [], isStringArray),
+  );
+  const [cart, setCart] = useState<CartItem[]>(() => loadFromStorage(STORAGE_KEYS.cart, [], isCartItemArray));
+  const [orders, setOrders] = useState<Order[]>(() => loadFromStorage(STORAGE_KEYS.orders, [], isOrderArray));
+  const [lastDelivery, setLastDelivery] = useState<DeliveryDetails | null>(() =>
+    loadFromStorage(STORAGE_KEYS.lastDelivery, null, isDeliveryDetails),
+  );
+  const [highContrast, setHighContrast] = useState<boolean>(() =>
+    loadFromStorage(STORAGE_KEYS.highContrast, false, isStoredBoolean),
+  );
+  const [tab, setTab] = useState<AppTab>('home');
+  const [savedSection, setSavedSection] = useState<SavedCartSection>('cart');
+  const [detail, setDetail] = useState<DetailState | null>(() => {
+    const giftId = readHistoryGiftId(window.history.state);
+    return giftId && getGiftById(giftId) ? { giftId } : null;
+  });
+  const [checkoutOpen, setCheckoutOpen] = useState<boolean>(() => isHistoryCheckout(window.history.state));
+  const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(() =>
+    findStoredOrder(readHistoryOrderNumber(window.history.state)),
+  );
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const returnScrollY = useRef<number | null>(null);
+  const hasMounted = useRef(false);
+  const errorCountRef = useRef(0);
+  const autoEnabledRef = useRef(false);
+
+  // ----- Persistence & High Contrast -----
+
+  useEffect(() => saveToStorage(STORAGE_KEYS.user, user), [user]);
+  useEffect(() => saveToStorage(STORAGE_KEYS.favorites, favorites), [favorites]);
+  useEffect(() => saveToStorage(STORAGE_KEYS.cart, cart.length > 0 ? cart : null), [cart]);
+  useEffect(() => saveToStorage(STORAGE_KEYS.orders, orders.length > 0 ? orders : null), [orders]);
+  useEffect(() => saveToStorage(STORAGE_KEYS.lastDelivery, lastDelivery), [lastDelivery]);
+  useEffect(() => saveToStorage(STORAGE_KEYS.highContrast, highContrast), [highContrast]);
+
+  useEffect(() => {
+    ensureHighContrastStyles();
+    const root = document.documentElement;
+    const body = document.body;
+    if (highContrast) {
+      root.classList.add('high-contrast-mode');
+      body.classList.add('high-contrast-mode');
+    } else {
+      root.classList.remove('high-contrast-mode');
+      body.classList.remove('high-contrast-mode');
+    }
+  }, [highContrast]);
+
+  // ----- Toasts -----
+
+  const dismissToast = useCallback(() => setToast(null), []);
+
+  const showToast = useCallback((text: string, actionLabel?: string, onAction?: () => void) => {
+    setToast({ id: Date.now(), text, actionLabel, onAction });
+  }, []);
+
+  // ----- Auto-enable High Contrast on repeated errors / friction -----
+
+  useEffect(() => {
+    const registerError = () => {
+      errorCountRef.current += 1;
+      if (!highContrast && !autoEnabledRef.current && errorCountRef.current >= AUTO_CONTRAST_ERROR_THRESHOLD) {
+        autoEnabledRef.current = true;
+        setHighContrast(true);
+        showToast('High Contrast enabled automatically after repeated errors.');
+      }
+    };
+
+    const handleInvalid = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')) {
+        registerError();
+      }
+    };
+
+    const handleWindowError = () => {
+      registerError();
+    };
+
+    const handleUnhandledRejection = () => {
+      registerError();
+    };
+
+    document.addEventListener('invalid', handleInvalid, true);
+    window.addEventListener('error', handleWindowError);
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+
+    return () => {
+      document.removeEventListener('invalid', handleInvalid, true);
+      window.removeEventListener('error', handleWindowError);
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
+    };
+  }, [highContrast, showToast]);
+
+  const toggleHighContrast = useCallback(() => {
+    setHighContrast((prev) => {
+      const next = !prev;
+      showToast(next ? 'High Contrast mode enabled' : 'High Contrast mode disabled');
+      return next;
     });
+  }, [showToast]);
 
-    return searchGifts(query, filtered);
-  }, [gifts, category, occasion, recipient, budget, query]);
+  // ----- Browser back/forward -----
 
-  const clearAll = () => {
-    setQuery('');
-    setCategory(null);
-    setOccasion(null);
-    setRecipient(null);
-    setBudget(null);
-  };
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      const giftId = readHistoryGiftId(event.state);
+      setDetail(giftId && getGiftById(giftId) ? { giftId } : null);
+      setCheckoutOpen(isHistoryCheckout(event.state));
+      setConfirmedOrder(findStoredOrder(readHistoryOrderNumber(event.state)));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
-  const resultsLabel = visibleGifts.length === 1 ? '1 gift' : `${visibleGifts.length} gifts`;
+  // ----- Scroll + focus when the screen changes -----
+
+  useEffect(() => {
+    if (!hasMounted.current) {
+      hasMounted.current = true;
+      return;
+    }
+    const overlayOpen = confirmedOrder !== null || checkoutOpen || detail !== null;
+    if (overlayOpen) {
+      window.scrollTo({ top: 0 });
+    } else if (returnScrollY.current !== null) {
+      window.scrollTo({ top: returnScrollY.current });
+      returnScrollY.current = null;
+    } else {
+      window.scrollTo({ top: 0 });
+    }
+    let headingId = PAGE_TITLE_IDS[tab];
+    if (confirmedOrder) headingId = 'confirmation-title';
+    else if (checkoutOpen) headingId = 'checkout-title';
+    else if (detail) headingId = 'details-title';
+    const heading = document.getElementById(headingId);
+    if (heading) heading.focus({ preventScroll: true });
+  }, [tab, detail, checkoutOpen, confirmedOrder]);
+
+  // ----- Navigation -----
+
+  const closeDetails = useCallback(() => {
+    if (readHistoryGiftId(window.history.state)) {
+      window.history.back();
+    } else {
+      setDetail(null);
+    }
+  }, []);
+
+  const openGift = useCallback((gift: Gift, match?: GiftMatch) => {
+    returnScrollY.current = window.scrollY;
+    setDetail({ giftId: gift.id, match });
+    const state: HistoryDetailState = { giftFinderDetail: gift.id };
+    window.history.pushState(state, '');
+  }, []);
+
+  const changeTab = useCallback(
+    (next: AppTab) => {
+      returnScrollY.current = null;
+      setTab(next);
+      closeDetails();
+    },
+    [closeDetails],
+  );
+
+  const goToCart = useCallback(() => {
+    setSavedSection('cart');
+    changeTab('saved');
+  }, [changeTab]);
+
+  // ----- Auth -----
+
+  const handleAuthSuccess = useCallback((nextUser: AuthUser) => {
+    setUser(nextUser);
+    setTab('home');
+    setDetail(null);
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    setUser(null);
+    setDetail(null);
+    setCheckoutOpen(false);
+    setConfirmedOrder(null);
+    setTab('home');
+    setToast(null);
+  }, []);
+
+  // ----- Favorites -----
+
+  const toggleFavorite = useCallback((giftId: string) => {
+    setFavorites((previous) =>
+      previous.includes(giftId) ? previous.filter((id) => id !== giftId) : [...previous, giftId],
+    );
+  }, []);
+
+  // ----- Cart -----
+
+  const quickAddToCart = useCallback(
+    (gift: Gift) => {
+      setCart((previous) => addGiftToCart(previous, gift.id));
+      showToast(`${gift.name} added to cart`, 'View cart', goToCart);
+    },
+    [showToast, goToCart],
+  );
+
+  const saveCartLine = useCallback(
+    (item: CartItem) => {
+      const gift = getGiftById(item.giftId);
+      const existed = findCartItem(cart, item.giftId) !== undefined;
+      setCart((previous) => upsertCartItem(previous, item));
+      if (gift) showToast(existed ? `${gift.name} updated in your cart` : `${gift.name} added to cart`);
+    },
+    [cart, showToast],
+  );
+
+  const changeCartItem = useCallback((giftId: string, changes: Partial<Omit<CartItem, 'giftId'>>) => {
+    setCart((previous) => updateCartItem(previous, giftId, changes));
+  }, []);
+
+  const removeFromCart = useCallback(
+    (giftId: string) => {
+      const index = cart.findIndex((item) => item.giftId === giftId);
+      if (index === -1) return;
+      const removed = cart[index];
+      const gift = getGiftById(giftId);
+      setCart((previous) => removeCartItem(previous, giftId));
+      showToast(`${gift ? gift.name : 'Item'} removed from cart`, 'Undo', () => {
+        setCart((previous) => insertCartItemAt(previous, removed, index));
+      });
+    },
+    [cart, showToast],
+  );
+
+  // ----- Checkout -----
+
+  const openCheckout = useCallback(() => {
+    if (cart.length === 0) {
+      showToast('Your cart is empty. Add a gift first.');
+      return;
+    }
+    setToast(null);
+    returnScrollY.current = null;
+    setCheckoutOpen(true);
+    const state: HistoryCheckoutState = { giftFinderCheckout: true };
+    window.history.pushState(state, '');
+  }, [cart.length, showToast]);
+
+  const closeCheckout = useCallback(() => {
+    if (isHistoryCheckout(window.history.state)) {
+      window.history.back();
+    } else {
+      setCheckoutOpen(false);
+    }
+  }, []);
+
+  const placeOrder = useCallback(
+    (delivery: DeliveryDetails, payment: PaymentSummary) => {
+      const order = createOrder(cart, delivery, payment, {
+        existingNumbers: orders.map((item) => item.orderNumber),
+      });
+      setOrders((previous) => [order, ...previous].slice(0, MAX_STORED_ORDERS));
+      setLastDelivery(delivery);
+      setCart([]);
+      setSavedSection('cart');
+      setConfirmedOrder(order);
+      setCheckoutOpen(false);
+      const state: HistoryConfirmationState = { giftFinderConfirmation: order.orderNumber };
+      window.history.replaceState(state, '');
+    },
+    [cart, orders],
+  );
+
+  const leaveConfirmation = useCallback(() => {
+    setConfirmedOrder(null);
+    setTab('home');
+    window.history.replaceState(null, '');
+  }, []);
+
+  const renderContrastButton = () => (
+    <button
+      type="button"
+      onClick={toggleHighContrast}
+      aria-pressed={highContrast}
+      aria-label="Toggle High Contrast mode"
+      className="contrast-toggle-btn"
+      style={{
+        ...styles.contrastBtn,
+        backgroundColor: highContrast ? '#ffd400' : '#ffffff',
+        color: highContrast ? '#0b0d12' : COLORS.ink,
+        borderColor: highContrast ? '#ffffff' : COLORS.ink,
+      }}
+    >
+      {highContrast ? 'High Contrast: ON' : 'High Contrast: OFF'}
+    </button>
+  );
+
+  // ----- Render -----
+
+  if (!user) {
+    return (
+      <>
+        {renderContrastButton()}
+        <AuthPage onAuthSuccess={handleAuthSuccess} />
+        <Toast message={toast} onDismiss={dismissToast} bottomOffset={32} />
+      </>
+    );
+  }
+
+  const detailGift = detail ? getGiftById(detail.giftId) : undefined;
+  const overlayOpen = confirmedOrder !== null || checkoutOpen || detailGift !== undefined;
+  const cartCount = getCartCount(cart);
+
+  let overlay: ReactNode = null;
+  if (confirmedOrder) {
+    overlay = <OrderConfirmationPage order={confirmedOrder} onBackToHome={leaveConfirmation} />;
+  } else if (checkoutOpen) {
+    overlay = (
+      <CheckoutPage cart={cart} savedDelivery={lastDelivery} onBack={closeCheckout} onPlaceOrder={placeOrder} />
+    );
+  } else if (detail && detailGift) {
+    overlay = (
+      <ProductDetailsPage
+        key={detailGift.id}
+        gift={detailGift}
+        match={detail.match}
+        isFavorite={favorites.includes(detailGift.id)}
+        onToggleFavorite={toggleFavorite}
+        cartItem={findCartItem(cart, detailGift.id)}
+        onSaveToCart={saveCartLine}
+        onGoToCart={goToCart}
+        onBack={closeDetails}
+      />
+    );
+  }
 
   return (
-    <div style={styles.page}>
-      <div style={styles.column}>
-        <header style={styles.header}>
-          <div style={styles.avatar} aria-hidden="true">
-            {getInitials(userName)}
-          </div>
+    <div style={styles.shell}>
+      {renderContrastButton()}
 
-          <h1 id="home-title" tabIndex={-1} style={styles.greeting}>
-            Hi, {userName} <span aria-hidden="true">👋🏼</span>
-          </h1>
-        </header>
+      <main>
+        {overlay}
 
-        <form
-          role="search"
-          onSubmit={(event) => event.preventDefault()}
-          style={styles.searchWrap}
-        >
-          <label htmlFor="home-search" style={styles.visuallyHidden}>
-            Search for gifts
-          </label>
-
-          <input
-            id="home-search"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search for gifts..."
-            autoComplete="off"
-            enterKeyHint="search"
-            style={styles.searchInput}
+        <div hidden={overlayOpen || tab !== 'home'}>
+          <HomeView
+            userName={user.fullName}
+            favoriteIds={favorites}
+            onToggleFavorite={toggleFavorite}
+            onOpenGift={(gift) => openGift(gift)}
+            onAddToCart={quickAddToCart}
+            onOpenFinder={() => changeTab('finder')}
           />
-
-          <button type="submit" aria-label="Search" style={styles.searchButton}>
-            <SearchIcon />
-          </button>
-        </form>
-      </div>
-
-      <section aria-labelledby="home-banner-title" style={styles.bannerBand}>
-        <div
-          style={{
-            ...styles.column,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 12,
-          }}
-        >
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={styles.bannerEyebrow}>Not sure what to gift?</p>
-
-            <h2 id="home-banner-title" style={styles.bannerTitle}>
-              Find The Perfect Gift
-            </h2>
-
-            <p style={styles.bannerSubtitle}>
-              Get smart gift recommendations
-            </p>
-
-            <button
-              type="button"
-              onClick={onOpenFinder}
-              style={styles.findGiftButton}
-            >
-              <span>Find Gift</span>
-              <span
-                aria-hidden="true"
-                style={{
-                  fontSize: 20,
-                  lineHeight: 1,
-                  color: COLORS.accent,
-                }}
-              >
-                +
-              </span>
-            </button>
-          </div>
-
-          <GiftLogo size={100} decorative />
         </div>
-      </section>
 
-      <div style={styles.column}>
-        <section aria-labelledby="home-filters-title" style={{ marginTop: 18 }}>
-          <h2 id="home-filters-title" style={styles.sectionTitle}>
-            Browse Gifts
-          </h2>
+        <div hidden={overlayOpen || tab !== 'finder'}>
+          <AIGiftFinderPage
+            favoriteIds={favorites}
+            onToggleFavorite={toggleFavorite}
+            onOpenGift={openGift}
+            onAddToCart={quickAddToCart}
+            onBrowseAll={() => changeTab('home')}
+          />
+        </div>
 
-          <FilterRow label="Category">
-            {CATEGORY_PILLS.map((item) => (
-              <ChoiceChip
-                key={item}
-                label={item}
-                emoji={CATEGORY_EMOJI[item]}
-                selected={category === item}
-                onClick={() => setCategory(category === item ? null : item)}
-              />
-            ))}
-          </FilterRow>
+        <div hidden={overlayOpen || tab !== 'saved'}>
+          <SavedCartPage
+            userName={user.fullName}
+            userEmail={user.email}
+            section={savedSection}
+            onSectionChange={setSavedSection}
+            cart={cart}
+            favoriteIds={favorites}
+            onOpenGift={(gift) => openGift(gift)}
+            onToggleFavorite={toggleFavorite}
+            onAddToCart={quickAddToCart}
+            onUpdateCartItem={changeCartItem}
+            onRemoveFromCart={removeFromCart}
+            onCheckout={openCheckout}
+            onBrowse={() => changeTab('home')}
+            onLogout={handleLogout}
+          />
+        </div>
+      </main>
 
-          <FilterRow label="Occasion">
-            {GIFT_OCCASIONS.map((item) => (
-              <ChoiceChip
-                key={item}
-                label={item}
-                emoji={OCCASION_EMOJI[item]}
-                selected={occasion === item}
-                onClick={() => setOccasion(occasion === item ? null : item)}
-              />
-            ))}
-          </FilterRow>
+      {!overlayOpen && <BottomNav activeTab={tab} onTabChange={changeTab} cartCount={cartCount} />}
 
-          <FilterRow label="Gift for">
-            {GIFT_RECIPIENTS.map((item) => (
-              <ChoiceChip
-                key={item}
-                label={RECIPIENT_LABELS[item]}
-                selected={recipient === item}
-                onClick={() => setRecipient(recipient === item ? null : item)}
-              />
-            ))}
-          </FilterRow>
-
-          <FilterRow label="Budget">
-            {BUDGET_OPTIONS.map((item) => (
-              <ChoiceChip
-                key={item.id}
-                label={item.label}
-                selected={budget === item.id}
-                onClick={() => setBudget(budget === item.id ? null : item.id)}
-              />
-            ))}
-          </FilterRow>
-        </section>
-
-        <section aria-labelledby="home-results-title" style={{ marginTop: 22 }}>
-          <div style={styles.resultsHeader}>
-            <h2
-              id="home-results-title"
-              style={{ ...styles.sectionTitle, margin: 0 }}
-            >
-              {hasQuery
-                ? `Results for “${query.trim()}”`
-                : activeFilterCount > 0
-                  ? 'Filtered gifts'
-                  : 'All gifts'}
-            </h2>
-
-            {(activeFilterCount > 0 || hasQuery) && (
-              <button
-                type="button"
-                onClick={clearAll}
-                style={styles.clearButton}
-              >
-                Clear all
-              </button>
-            )}
-          </div>
-
-          <p aria-live="polite" style={styles.resultsCount}>
-            {resultsLabel}
-          </p>
-
-          {visibleGifts.length === 0 ? (
-            <div style={styles.emptyState}>
-              <span aria-hidden="true" style={{ fontSize: 36 }}>
-                🎁
-              </span>
-
-              <p style={{ margin: 0, fontWeight: 700 }}>
-                No gifts match these filters.
-              </p>
-
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: 14,
-                  color: COLORS.mutedText,
-                }}
-              >
-                Try removing a filter, or let the AI Gift Finder suggest something.
-              </p>
-
-              <div
-                style={{
-                  display: 'flex',
-                  gap: 8,
-                  flexWrap: 'wrap',
-                  justifyContent: 'center',
-                  marginTop: 4,
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  style={styles.ghostButton}
-                >
-                  Clear filters
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onOpenFinder}
-                  style={{ ...styles.findGiftButton, marginTop: 0 }}
-                >
-                  Try Gift Finder
-                </button>
-              </div>
-            </div>
-          ) : (
-            <ul style={styles.grid}>
-              {visibleGifts.map((gift) => (
-                <li key={gift.id}>
-                  <GiftCard
-                    gift={gift}
-                    isFavorite={favoriteIds.includes(gift.id)}
-                    onToggleFavorite={onToggleFavorite}
-                    onOpen={onOpenGift}
-                    onAddToCart={onAddToCart}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+      <Toast message={toast} onDismiss={dismissToast} bottomOffset={overlayOpen ? 104 : 92} />
     </div>
   );
 }
 
 const styles = {
-  page: {
+  shell: {
     minHeight: '100vh',
     backgroundColor: COLORS.pinkBg,
     fontFamily: FONT_FAMILY,
     color: COLORS.ink,
-    paddingBottom: 110,
-    boxSizing: 'border-box',
   },
-
-  column: {
-    width: '100%',
-    maxWidth: 720,
-    margin: '0 auto',
-    padding: '0 20px',
-    boxSizing: 'border-box',
-    display: 'flex',
-    flexDirection: 'column',
-  },
-
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    paddingTop: 16,
-    minHeight: MIN_TOUCH,
-  },
-
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: '50%',
-    flexShrink: 0,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.pink,
-    color: COLORS.white,
-    fontWeight: 700,
-    fontSize: 16,
-    border: `2px solid ${COLORS.white}`,
-    boxShadow: '0 2px 6px rgba(75, 35, 101, 0.15)',
-  },
-
-  greeting: {
-    margin: 0,
-    fontSize: 18,
-    fontWeight: 700,
-    color: COLORS.ink,
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    outline: 'none',
-  },
-
-  searchWrap: {
-    position: 'relative',
-    marginTop: 14,
-    marginBottom: 18,
-  },
-
-  searchInput: {
-    width: '100%',
-    minHeight: 52,
-    boxSizing: 'border-box',
-    padding: '12px 56px 12px 16px',
-    fontSize: 16,
-    fontFamily: FONT_FAMILY,
-    color: COLORS.ink,
-    backgroundColor: COLORS.white,
-    border: `1.5px solid ${COLORS.primary}`,
-    borderRadius: 14,
-    outline: 'none',
-    boxShadow: '0 3px 8px rgba(118, 86, 165, 0.15)',
-  },
-
-  searchButton: {
-    position: 'absolute',
-    right: 4,
-    top: 4,
-    width: MIN_TOUCH,
-    height: MIN_TOUCH,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: 'transparent',
-    border: 'none',
-    borderRadius: 12,
-    padding: 0,
-    cursor: 'pointer',
-  },
-
-  bannerBand: {
-    backgroundColor: COLORS.white,
-    padding: '20px 0 22px',
-  },
-
-  bannerEyebrow: {
-    margin: 0,
-    fontSize: 12,
-    fontWeight: 600,
-  },
-
-  bannerTitle: {
-    margin: '4px 0 2px',
-    fontSize: 24,
-    fontWeight: 800,
-    lineHeight: 1.2,
-    color: '#482469',
-  },
-
-  bannerSubtitle: {
-    margin: 0,
-    fontSize: 13,
-    fontWeight: 600,
-  },
-
-  findGiftButton: {
-    marginTop: 16,
-    minHeight: 48,
-    padding: '0 22px',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 8,
-    border: 'none',
-    borderRadius: 999,
-    backgroundColor: COLORS.primary,
-    color: COLORS.white,
-    fontFamily: FONT_FAMILY,
-    fontSize: 16,
+  contrastBtn: {
+    position: 'fixed',
+    top: '12px',
+    right: '12px',
+    zIndex: 9999,
+    padding: '8px 12px',
+    borderRadius: '999px',
+    border: '2px solid',
+    fontSize: '12px',
     fontWeight: 700,
     cursor: 'pointer',
-    boxShadow: '0 4px 10px rgba(118, 86, 165, 0.3)',
-  },
-
-  sectionTitle: {
-    margin: '0 0 4px',
-    fontSize: 18,
-    fontWeight: 700,
-    color: '#482469',
-  },
-
-  filterLabel: {
-    margin: '0 0 6px',
-    fontSize: 13,
-    fontWeight: 600,
-    color: COLORS.mutedText,
-  },
-
-  pillRow: {
-    display: 'flex',
-    gap: 8,
-    overflowX: 'auto',
-    margin: '0 -20px',
-    padding: '2px 20px 6px',
-    scrollbarWidth: 'none',
-  },
-
-  resultsHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    minHeight: MIN_TOUCH,
-  },
-
-  resultsCount: {
-    margin: '0 0 10px',
-    fontSize: 13,
-    color: COLORS.mutedText,
-  },
-
-  clearButton: {
-    minHeight: MIN_TOUCH,
-    padding: '0 12px',
-    background: 'transparent',
-    border: 'none',
-    color: COLORS.primary,
-    fontFamily: FONT_FAMILY,
-    fontSize: 14,
-    fontWeight: 700,
-    textDecoration: 'underline',
-    cursor: 'pointer',
-  },
-
-  grid: {
-    listStyle: 'none',
-    margin: 0,
-    padding: 0,
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(156px, 1fr))',
-    gap: 12,
-  },
-
-  emptyState: {
-    padding: 24,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: 8,
-    textAlign: 'center',
-    backgroundColor: COLORS.lavenderBg,
-    borderRadius: 16,
-  },
-
-  ghostButton: {
-    minHeight: 48,
-    padding: '0 20px',
-    border: `1.5px solid ${COLORS.primary}`,
-    borderRadius: 999,
-    backgroundColor: COLORS.white,
-    color: COLORS.primary,
-    fontFamily: FONT_FAMILY,
-    fontSize: 15,
-    fontWeight: 700,
-    cursor: 'pointer',
-  },
-
-  visuallyHidden: {
-    position: 'absolute',
-    width: 1,
-    height: 1,
-    padding: 0,
-    margin: -1,
-    overflow: 'hidden',
-    clip: 'rect(0, 0, 0, 0)',
-    whiteSpace: 'nowrap',
-    border: 0,
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.18)',
   },
 } satisfies Record<string, CSSProperties>;
