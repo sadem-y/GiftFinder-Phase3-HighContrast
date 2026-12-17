@@ -43,7 +43,7 @@ export function ProductDetailsView({
         <span style={{ fontSize: '12px', fontWeight: 700, color: '#7656A5' }}>{product.badge}</span>
         <h1 style={{ fontFamily: "'Poppins', sans-serif", fontSize: '24px', margin: '6px 0' }}>{product.name}</h1>
         <p style={{ fontSize: '20px', fontWeight: 700, margin: '0 0 6px' }}>{product.price} SAR</p>
-        <p style={{ fontSize: '13px', color: '#482469', margin: '0 0 14px' }}>
+        <p style={{ fontSize: '13px', color: '#51485C', margin: '0 0 14px' }}>
           ★ {product.rating} ({product.reviewsCount} reviews)
         </p>
         <p style={{ fontSize: '14px', lineHeight: 1.5, margin: '0 0 16px' }}>{product.description}</p>
@@ -125,7 +125,7 @@ export function CartView({
 
       {cart.length === 0 ? (
         <div style={{ background: '#F8F3FC', borderRadius: '16px', padding: '20px', textAlign: 'center' }}>
-          <p style={{ margin: 0, color: '#482469' }}>Your cart is currently empty.</p>
+          <p style={{ margin: 0, color: '#51485C' }}>Your cart is currently empty.</p>
         </div>
       ) : (
         <>
@@ -134,7 +134,7 @@ export function CartView({
               <div key={item.id} style={{ background: '#F8F3FC', borderRadius: '16px', padding: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                 <div>
                   <h3 style={{ margin: '0 0 4px', fontSize: '15px' }}>{item.name}</h3>
-                  <p style={{ margin: 0, fontSize: '13px', color: '#482469' }}>{item.price} SAR each</p>
+                  <p style={{ margin: 0, fontSize: '13px', color: '#51485C' }}>{item.price} SAR each</p>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <button
@@ -207,7 +207,7 @@ export function OrderConfirmationView({ order, onBackHome }: OrderConfirmationVi
       <div style={{ fontSize: '36px' }}>🎉</div>
       <h1 style={{ fontFamily: "'Poppins', sans-serif", fontSize: '22px', margin: 0 }}>Order Placed Successfully!</h1>
       {order && (
-        <p style={{ margin: 0, fontSize: '14px', color: '#482469' }}>
+        <p style={{ margin: 0, fontSize: '14px', color: '#51485C' }}>
           Order <strong>{order.id}</strong> • Total: <strong>{order.total} SAR</strong> ({order.itemsCount} items)
         </p>
       )}
@@ -241,7 +241,7 @@ export function ProfileView({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div style={{ background: '#F8F3FC', borderRadius: '18px', padding: '18px' }}>
         <h1 style={{ fontFamily: "'Poppins', sans-serif", fontSize: '22px', margin: '0 0 4px' }}>{userName}</h1>
-        <p style={{ margin: '0 0 10px', fontSize: '14px', color: '#482469' }}>{userEmail}</p>
+        <p style={{ margin: '0 0 10px', fontSize: '14px', color: '#51485C' }}>{userEmail}</p>
         <p style={{ margin: 0, fontSize: '13px', fontWeight: 600, color: '#7656A5' }}>
           Saved Favorites: {favoritesCount} • Orders: {orders.length}
         </p>
@@ -250,7 +250,7 @@ export function ProfileView({
       <div style={{ background: '#F8F3FC', borderRadius: '18px', padding: '16px' }}>
         <h2 style={{ fontFamily: "'Poppins', sans-serif", fontSize: '16px', margin: '0 0 10px' }}>Order History</h2>
         {orders.length === 0 ? (
-          <p style={{ margin: 0, fontSize: '13px', color: '#482469' }}>No orders placed yet.</p>
+          <p style={{ margin: 0, fontSize: '13px', color: '#51485C' }}>No orders placed yet.</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {orders.map((ord) => (
