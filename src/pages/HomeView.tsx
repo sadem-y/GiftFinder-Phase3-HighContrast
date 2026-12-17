@@ -51,7 +51,7 @@ function SearchIcon() {
 function FilterRow({ label, children }: { label: string; children: ReactNode }) {
   const id = `filter-${label.toLowerCase().replace(/\s+/g, '-')}`;
   return (
-    <div style={{ marginTop: 12 }}>
+    <div className="giftfinder-filter-card" style={styles.filterCard}>
       <p id={id} style={styles.filterLabel}>
         {label}
       </p>
@@ -159,6 +159,7 @@ export default function HomeView({
             Browse Gifts
           </h2>
 
+          <div style={styles.filterGrid}>
           <FilterRow label="Category">
             {CATEGORY_PILLS.map((item) => (
               <ChoiceChip
@@ -204,6 +205,7 @@ export default function HomeView({
               />
             ))}
           </FilterRow>
+          </div>
         </section>
 
         <section aria-labelledby="home-results-title" style={{ marginTop: 22 }}>
@@ -386,19 +388,37 @@ const styles = {
     fontSize: 18,
     fontWeight: 700,
   },
+  filterGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+    gap: 14,
+    marginTop: 16,
+  },
+  filterCard: {
+    minWidth: 0,
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: COLORS.white,
+    border: '1px solid rgba(118, 86, 165, 0.22)',
+    boxShadow: '0 3px 10px rgba(75, 35, 101, 0.06)',
+    boxSizing: 'border-box',
+    textAlign: 'left',
+  },
   filterLabel: {
-    margin: '0 0 8px',
+    margin: '0 0 12px',
     fontSize: 16,
     fontWeight: 800,
     color: COLORS.ink,
+    textAlign: 'left',
   },
   pillRow: {
     display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
     gap: 8,
-    overflowX: 'auto',
-    margin: '0 -20px',
-    padding: '2px 20px 6px',
-    scrollbarWidth: 'none',
+    overflow: 'visible',
+    margin: 0,
+    padding: 0,
   },
   resultsHeader: {
     display: 'flex',
