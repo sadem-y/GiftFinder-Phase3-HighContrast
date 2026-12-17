@@ -105,7 +105,7 @@ export default function ProductDetailsPage({
         </div>
 
         <div style={{ position: 'relative' }}>
-          <GiftImage gift={gift} height={300} borderRadius={24} />
+          <GiftImage gift={gift} height={300} borderRadius={24} fit="contain" />
           {match && <span style={styles.matchBadge}>{match.score}% match</span>}
         </div>
 
