@@ -118,8 +118,12 @@ function findStoredOrder(orderNumber: string | null): Order | null {
   return stored.find((order) => order.orderNumber === orderNumber) ?? null;
 }
 
-/* Soft High Contrast: slightly deepen original surfaces without
-   replacing the GiftFinder palette or changing component behavior. */
+/* =====================================================
+   SOFT HIGH CONTRAST
+   Preserve original GiftFinder colors and deepen them
+   slightly without flattening cards or components.
+   ===================================================== */
+
 function ensureHighContrastStyles(): void {
   if (typeof document === 'undefined') return;
 
@@ -132,86 +136,114 @@ function ensureHighContrastStyles(): void {
   styleEl.textContent = `
     html.high-contrast-mode,
     html.high-contrast-mode body {
-      background-color: #F0E8ED !important;
+      background-color: #F8E9ED !important;
+      color-scheme: light !important;
     }
 
     html.high-contrast-mode #root {
-      background-color: #F0E8ED !important;
-      color: #4B2365;
+      background-color: #F8E9ED !important;
+      color: #3F1C57 !important;
     }
 
     /* Original pink page background */
     html.high-contrast-mode [style*="#FFF0F3"],
     html.high-contrast-mode [style*="#fff0f3"],
     html.high-contrast-mode [style*="255, 240, 243"] {
-      background-color: #F0E3E9 !important;
+      background-color: #F8E9ED !important;
     }
 
     /* Original lavender surfaces */
     html.high-contrast-mode [style*="#F8F3FC"],
     html.high-contrast-mode [style*="#f8f3fc"],
     html.high-contrast-mode [style*="248, 243, 252"] {
-      background-color: #ECE5F1 !important;
+      background-color: #EEE8F5 !important;
     }
 
-    /* Original white surfaces: gently tinted, not dark */
+    /* White surfaces remain distinct */
     html.high-contrast-mode [style*="#FFFFFF"],
     html.high-contrast-mode [style*="#ffffff"],
     html.high-contrast-mode [style*="255, 255, 255"] {
-      background-color: #F7F2F7 !important;
+      background-color: #F5F1F7 !important;
+    }
+
+    /* Pale yellow notices */
+    html.high-contrast-mode [style*="#FFF8DB"],
+    html.high-contrast-mode [style*="#fff8db"] {
+      background-color: #F7EDC9 !important;
     }
 
     /* Inputs and search fields */
     html.high-contrast-mode input,
     html.high-contrast-mode select,
     html.high-contrast-mode textarea {
-      background-color: #F0EAF2 !important;
-      color: #4B2365 !important;
-      border-color: #7656A5 !important;
+      background-color: #EEE8F5 !important;
+      color: #3F1C57 !important;
+      border-color: #684991 !important;
+      color-scheme: light !important;
     }
 
     html.high-contrast-mode input::placeholder,
     html.high-contrast-mode textarea::placeholder {
-      color: #796887 !important;
+      color: #806D8C !important;
       opacity: 1 !important;
     }
 
     html.high-contrast-mode input:focus,
     html.high-contrast-mode select:focus,
     html.high-contrast-mode textarea:focus {
-      border-color: #7656A5 !important;
-      outline: 2px solid rgba(118, 86, 165, 0.18) !important;
+      border-color: #684991 !important;
+      outline: 2px solid rgba(104, 73, 145, 0.20) !important;
     }
 
-    /* Progress track */
+    /* Progress bar track */
     html.high-contrast-mode [role="progressbar"] {
-      background-color: #DED5E5 !important;
-      border: 1px solid #B9A9CF !important;
-      overflow: hidden;
+      background-color: #E3D9EA !important;
+      border: 1px solid #C9B8D5 !important;
+      border-radius: 999px !important;
+      overflow: hidden !important;
     }
 
-    /* Progress fill */
+    /* Progress bar fill */
     html.high-contrast-mode [role="progressbar"] > div {
-      background-color: #7656A5 !important;
+      background-color: #684991 !important;
+      border-radius: 999px !important;
     }
 
-    /* Slightly deepen purple and pink surfaces only */
+    /* Purple borders */
     html.high-contrast-mode [style*="#7656A5"],
     html.high-contrast-mode [style*="#7656a5"] {
-      border-color: #684994;
+      border-color: #684991;
     }
 
-    /* Keep original button colors */
+    /* Pink borders */
+    html.high-contrast-mode [style*="#FF6881"],
+    html.high-contrast-mode [style*="#ff6881"] {
+      border-color: #F05270;
+    }
+
+    /* Preserve original button backgrounds */
     html.high-contrast-mode button:not(.contrast-toggle-btn) {
       filter: brightness(0.97);
     }
 
+    html.high-contrast-mode button:disabled {
+      opacity: 0.65;
+      filter: none;
+    }
+
     /* High Contrast toggle */
     html.high-contrast-mode .contrast-toggle-btn {
-      background-color: #FF6881 !important;
-      color: #4B2365 !important;
-      border: 2px solid #7656A5 !important;
+      background-color: #F05270 !important;
+      color: #3F1C57 !important;
+      border: 2px solid #684991 !important;
       font-weight: 700 !important;
+    }
+
+    /* Keyboard accessibility */
+    html.high-contrast-mode button:focus-visible,
+    html.high-contrast-mode a:focus-visible {
+      outline: 2px solid #684991 !important;
+      outline-offset: 2px !important;
     }
   `;
 
@@ -448,7 +480,7 @@ export default function App() {
   const quickAddToCart = useCallback(
     (gift: Gift) => {
       setCart((previous) => addGiftToCart(previous, gift.id));
-      showToast(`${gift.name} added to cart`, 'View cart', goToCart);
+      showToast(\`\${gift.name} added to cart\`, 'View cart', goToCart);
     },
     [showToast, goToCart],
   );
@@ -463,8 +495,8 @@ export default function App() {
       if (gift) {
         showToast(
           existed
-            ? `${gift.name} updated in your cart`
-            : `${gift.name} added to your cart`,
+            ? \`\${gift.name} updated in your cart\`
+            : \`\${gift.name} added to your cart\`,
         );
       }
     },
@@ -488,7 +520,7 @@ export default function App() {
 
       setCart((previous) => removeCartItem(previous, giftId));
 
-      showToast(`${gift ? gift.name : 'Item'} removed from cart`, 'Undo', () => {
+      showToast(\`\${gift ? gift.name : 'Item'} removed from cart\`, 'Undo', () => {
         setCart((previous) => insertCartItemAt(previous, removed, index));
       });
     },
@@ -555,9 +587,9 @@ export default function App() {
       className="contrast-toggle-btn"
       style={{
         ...styles.contrastBtn,
-        backgroundColor: highContrast ? '#FF6881' : '#ffffff',
-        color: highContrast ? '#241824' : COLORS.ink,
-        borderColor: highContrast ? '#ffffff' : COLORS.ink,
+        backgroundColor: highContrast ? '#F05270' : '#ffffff',
+        color: highContrast ? '#3F1C57' : COLORS.ink,
+        borderColor: highContrast ? '#684991' : COLORS.ink,
       }}
     >
       {highContrast ? 'High Contrast: ON' : 'High Contrast: OFF'}
