@@ -449,7 +449,7 @@ const styles = {
     fontSize: 24,
     fontWeight: 800,
     lineHeight: 1.2,
-    color: '#6B6375',
+    color: '#D8D3DC',
   },
 
   bannerSubtitle: {
@@ -480,7 +480,7 @@ const styles = {
     margin: '0 0 4px',
     fontSize: 18,
     fontWeight: 700,
-    color: '#6B6375',
+    color: '#D8D3DC',
   },
 
   filterLabel: {
