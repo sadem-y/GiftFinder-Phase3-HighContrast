@@ -210,6 +210,15 @@ function ensureHighContrastStyles(): void {
       color: #FFFFFF !important;
       border-color: #52336F !important;
     }
+    /* Keep intentionally transparent button wrappers transparent across every page. */
+    html.high-contrast-mode button[style*="background: transparent"],
+    html.high-contrast-mode button[style*="background-color: transparent"] {
+      background: transparent !important;
+      background-color: transparent !important;
+      color: #42214F !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
     html.high-contrast-mode button[aria-label="Search"] {
       background-color: transparent !important;
       border-color: transparent !important;
