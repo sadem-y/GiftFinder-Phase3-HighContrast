@@ -125,6 +125,15 @@ function ensureHighContrastStyles(): void {
   styleEl.id = HIGH_CONTRAST_STYLE_ID;
 
   styleEl.textContent = `
+    /* Consistent deeper rose background for all High Contrast screens */
+    html.high-contrast-mode,
+    html.high-contrast-mode body,
+    html.high-contrast-mode #root,
+    html.high-contrast-mode .giftfinder-app-shell {
+      background-color: #E4CDD9 !important;
+      color: #42214F !important;
+    }
+
     /* Richer, balanced plum palette for High Contrast only */
     html.high-contrast-mode #root > div { background-color: #EBD8E2 !important; }
     html.high-contrast-mode main > div:not([hidden]) { background-color: #EBD8E2 !important; color: #42214F !important; }
