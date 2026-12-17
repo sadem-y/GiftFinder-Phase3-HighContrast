@@ -1,3 +1,4 @@
+
 // src/App.tsx
 // App shell: AuthPage until sign-in, then the tabbed app (Home, Gift Finder,
 // Saved & Cart). Product Details, Checkout and Order Confirmation open on top
@@ -115,50 +116,109 @@ function findStoredOrder(orderNumber: string | null): Order | null {
   return stored.find((order) => order.orderNumber === orderNumber) ?? null;
 }
 
+// High Contrast colors are based on the original Gift Finder palette.
 function ensureHighContrastStyles(): void {
   if (typeof document === 'undefined') return;
   if (document.getElementById(HIGH_CONTRAST_STYLE_ID)) return;
 
   const styleEl = document.createElement('style');
   styleEl.id = HIGH_CONTRAST_STYLE_ID;
+
   styleEl.textContent = `
+    /* Main page background */
     html.high-contrast-mode,
     html.high-contrast-mode body,
-    body.high-contrast-mode {
-      background-color: #0b0d12 !important;
-      color: #ffffff !important;
+    html.high-contrast-mode #root {
+      background-color: #241824 !important;
+      color: #FFF7FA !important;
     }
 
+    /* App shell */
+    html.high-contrast-mode main {
+      background-color: #2D2030 !important;
+      color: #FFF7FA !important;
+    }
+
+    /* Sections and content surfaces */
+    html.high-contrast-mode article,
+    html.high-contrast-mode section,
+    html.high-contrast-mode aside,
+    html.high-contrast-mode fieldset,
     html.high-contrast-mode [style*="background-color"],
     html.high-contrast-mode [style*="background:"] {
-      background-color: #121620 !important;
-      color: #ffffff !important;
-      border-color: #ffd400 !important;
+      background-color: #38283D !important;
+      border-color: #7656A5 !important;
     }
 
-    html.high-contrast-mode button:not(.contrast-toggle-btn),
-    html.high-contrast-mode a,
+    /* Main text */
+    html.high-contrast-mode body,
+    html.high-contrast-mode p,
+    html.high-contrast-mode span,
+    html.high-contrast-mode li,
+    html.high-contrast-mode label {
+      color: #FFF7FA !important;
+    }
+
+    /* Headings */
+    html.high-contrast-mode h1,
+    html.high-contrast-mode h2,
+    html.high-contrast-mode h3,
+    html.high-contrast-mode h4,
+    html.high-contrast-mode strong {
+      color: #FFE0E8 !important;
+    }
+
+    /* Buttons */
+    html.high-contrast-mode button:not(.contrast-toggle-btn) {
+      background-color: #7656A5 !important;
+      color: #FFFFFF !important;
+      border: 2px solid #B99AD8 !important;
+    }
+
+    /* Links */
+    html.high-contrast-mode a {
+      color: #FF9AAF !important;
+    }
+
+    /* Form controls */
     html.high-contrast-mode input,
     html.high-contrast-mode select,
     html.high-contrast-mode textarea {
-      background-color: #161b26 !important;
-      color: #ffffff !important;
-      border: 2px solid #ffd400 !important;
+      background-color: #2B1F30 !important;
+      color: #FFFFFF !important;
+      border: 2px solid #B99AD8 !important;
     }
 
+    html.high-contrast-mode input::placeholder,
+    html.high-contrast-mode textarea::placeholder {
+      color: #D8C5DE !important;
+      opacity: 1 !important;
+    }
+
+    /* Hover states */
     html.high-contrast-mode button:not(.contrast-toggle-btn):hover,
     html.high-contrast-mode a:hover {
-      background-color: #ffd400 !important;
-      color: #0b0d12 !important;
+      background-color: #FFDE66 !important;
+      color: #241824 !important;
     }
 
+    /* High Contrast toggle button */
     html.high-contrast-mode .contrast-toggle-btn {
-      background-color: #ffd400 !important;
-      color: #0b0d12 !important;
-      border: 2px solid #ffffff !important;
+      background-color: #FF6881 !important;
+      color: #241824 !important;
+      border: 2px solid #FFFFFF !important;
       font-weight: 700 !important;
     }
+
+    /* Disabled controls */
+    html.high-contrast-mode button:disabled,
+    html.high-contrast-mode input:disabled {
+      background-color: #51445A !important;
+      color: #D8C5DE !important;
+      border-color: #82718D !important;
+    }
   `;
+
   document.head.appendChild(styleEl);
 }
 
@@ -453,8 +513,8 @@ export default function App() {
       className="contrast-toggle-btn"
       style={{
         ...styles.contrastBtn,
-        backgroundColor: highContrast ? '#ffd400' : '#ffffff',
-        color: highContrast ? '#0b0d12' : COLORS.ink,
+        backgroundColor: highContrast ? '#FF6881' : '#ffffff',
+        color: highContrast ? '#241824' : COLORS.ink,
         borderColor: highContrast ? '#ffffff' : COLORS.ink,
       }}
     >
