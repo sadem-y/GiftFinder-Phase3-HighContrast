@@ -125,48 +125,39 @@ function ensureHighContrastStyles(): void {
   styleEl.id = HIGH_CONTRAST_STYLE_ID;
 
   styleEl.textContent = `
-    /* High Contrast: brighter coordinated plum palette */
+    /* High Contrast keeps the original layout and surfaces; only deepen the palette */
     html.high-contrast-mode,
     html.high-contrast-mode body,
-    html.high-contrast-mode #root {
-      background: #332638 !important;
-      color: #FFF7FA !important;
-    }
-
+    html.high-contrast-mode #root,
     html.high-contrast-mode main {
-      background: #392B40 !important;
-      color: #FFF7FA !important;
-      border: 0 !important;
+      background-color: #F6EAF0 !important;
+      color: #4B2365 !important;
     }
 
-    /* Keep page sections clean: remove unwanted horizontal divider lines */
-    html.high-contrast-mode main section,
-    html.high-contrast-mode main > section,
-    html.high-contrast-mode main hr,
-    html.high-contrast-mode main [role="separator"] {
-      border-top: 0 !important;
-      border-bottom: 0 !important;
-      box-shadow: none !important;
-    }
-
-    /* Hero and content areas use nearby shades for gentle hierarchy */
+    /* Keep the existing hero shape, changing only its colors */
     html.high-contrast-mode section[aria-labelledby="home-banner-title"] {
-      background: #44334B !important;
+      background-color: #4B3650 !important;
       color: #FFF7FA !important;
-      border: 0 !important;
+      border-color: transparent !important;
       box-shadow: none !important;
     }
 
-    html.high-contrast-mode article,
-    html.high-contrast-mode aside,
-    html.high-contrast-mode fieldset,
-    html.high-contrast-mode [role="dialog"],
-    html.high-contrast-mode [role="group"] {
-      background-color: #4B3A52 !important;
+    html.high-contrast-mode section[aria-labelledby="home-banner-title"] * {
       color: #FFF7FA !important;
-      border-color: #9C80B5 !important;
     }
 
+    /* Category and filter rows retain their original transparent/light surfaces.
+       In particular, do not paint group wrappers as dark rectangles. */
+    html.high-contrast-mode [role="group"],
+    html.high-contrast-mode main > div,
+    html.high-contrast-mode main > section {
+      background-color: transparent !important;
+      border-top-color: transparent !important;
+      border-bottom-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    /* Readable plum text on the light page areas */
     html.high-contrast-mode main,
     html.high-contrast-mode main p,
     html.high-contrast-mode main span,
@@ -177,99 +168,103 @@ function ensureHighContrastStyles(): void {
     html.high-contrast-mode main h3,
     html.high-contrast-mode main h4,
     html.high-contrast-mode main strong {
+      color: #4B2365 !important;
+    }
+
+    html.high-contrast-mode section[aria-labelledby="home-banner-title"],
+    html.high-contrast-mode section[aria-labelledby="home-banner-title"] * {
       color: #FFF7FA !important;
     }
 
-    /* Primary and secondary actions */
+    /* Deepen the existing purple controls without changing their shape or spacing */
     html.high-contrast-mode button:not(.contrast-toggle-btn) {
-      background-color: #7656A5 !important;
+      background-color: #654782 !important;
       color: #FFFFFF !important;
-      border: 2px solid #B99AD8 !important;
+      border-color: #A98BC7 !important;
     }
 
     html.high-contrast-mode button[aria-pressed="false"]:not(.contrast-toggle-btn) {
-      background-color: #5A4664 !important;
-      border-color: #9277A7 !important;
-      color: #FFF7FA !important;
-    }
-
-    html.high-contrast-mode button[aria-pressed="true"]:not(.contrast-toggle-btn) {
       background-color: #7656A5 !important;
-      border-color: #D6BCEB !important;
+      border-color: #A98BC7 !important;
       color: #FFFFFF !important;
     }
 
-    /* Search and icon buttons keep visible icons */
+    html.high-contrast-mode button[aria-pressed="true"]:not(.contrast-toggle-btn) {
+      background-color: #56386F !important;
+      border-color: #C8A9E0 !important;
+      color: #FFFFFF !important;
+    }
+
     html.high-contrast-mode button:not(.contrast-toggle-btn) svg {
       color: #FFFFFF !important;
       stroke: #FFFFFF !important;
     }
 
-    /* Bottom navigation is distinct but no heavy outlines around the whole bar */
+    /* Keep navigation in the same family, with a soft light tray */
     html.high-contrast-mode nav[aria-label="Main"] ul {
-      background-color: #51405B !important;
-      border: 1px solid #9C80B5 !important;
+      background-color: #EADCEB !important;
+      border: 1px solid #B99AD8 !important;
       box-shadow: none !important;
     }
 
     html.high-contrast-mode nav[aria-label="Main"] button {
-      background-color: #51405B !important;
-      color: #FFF7FA !important;
-      border-color: #9C80B5 !important;
+      background-color: #7656A5 !important;
+      color: #FFFFFF !important;
+      border-color: #B99AD8 !important;
     }
 
     html.high-contrast-mode nav[aria-label="Main"] button[aria-current="page"] {
-      background-color: #7656A5 !important;
+      background-color: #56386F !important;
       color: #FFFFFF !important;
       border-color: #D6BCEB !important;
     }
 
-    /* Writing fields stay light with readable dark text */
+    /* Writing fields stay white with dark, legible text */
     html.high-contrast-mode input,
     html.high-contrast-mode select,
     html.high-contrast-mode textarea {
-      background-color: #FFF9FB !important;
+      background-color: #FFFFFF !important;
       color: #38283D !important;
-      border: 2px solid #A98BC7 !important;
+      border: 2px solid #9874B6 !important;
       caret-color: #654782 !important;
     }
 
     html.high-contrast-mode input::placeholder,
     html.high-contrast-mode textarea::placeholder,
     html.high-contrast-mode select:invalid {
-      color: #74627D !important;
+      color: #6B5874 !important;
       opacity: 1 !important;
     }
 
     html.high-contrast-mode input:focus,
     html.high-contrast-mode select:focus,
     html.high-contrast-mode textarea:focus {
-      outline: 3px solid #FFDE66 !important;
+      outline: 2px solid #7656A5 !important;
       outline-offset: 2px !important;
     }
 
     html.high-contrast-mode a {
-      color: #FFB4C4 !important;
+      color: #654782 !important;
     }
 
     html.high-contrast-mode button:not(.contrast-toggle-btn):hover,
     html.high-contrast-mode a:hover {
       background-color: #FFDE66 !important;
-      color: #332638 !important;
+      color: #38283D !important;
     }
 
     html.high-contrast-mode .contrast-toggle-btn {
       background-color: #FF6881 !important;
-      color: #332638 !important;
+      color: #38283D !important;
       border: 2px solid #FFFFFF !important;
       font-weight: 700 !important;
     }
 
     html.high-contrast-mode button:disabled,
     html.high-contrast-mode input:disabled {
-      background-color: #675A6D !important;
-      color: #E8DCEB !important;
-      border-color: #9C8AA5 !important;
+      background-color: #D8C9DF !important;
+      color: #66556F !important;
+      border-color: #B9A9CF !important;
     }
   `;
 
