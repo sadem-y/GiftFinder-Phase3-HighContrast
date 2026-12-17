@@ -293,6 +293,20 @@ function ensureHighContrastStyles(): void {
       color: #705B78 !important;
       border-color: #BFA8CC !important;
     }
+
+    /* Final polish: text-only actions stay unfilled; filled controls get soft corners. */
+    html.high-contrast-mode button[style*="background: transparent"],
+    html.high-contrast-mode button[style*="background-color: transparent"] {
+      background: transparent !important;
+      background-color: transparent !important;
+      color: #52336F !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      text-decoration-color: #68458B !important;
+    }
+    html.high-contrast-mode button:not(.contrast-toggle-btn):not([style*="background: transparent"]):not([style*="background-color: transparent"]):not([style*="border-radius: 50%"]):not([style*="border-radius: 999"]) {
+      border-radius: 12px !important;
+    }
   `;
 
   document.head.appendChild(styleEl);
