@@ -1,5 +1,4 @@
 
-// src/App.tsx
 // App shell: AuthPage until sign-in, then the tabbed app (Home, Gift Finder,
 // Saved & Cart). Product Details, Checkout and Order Confirmation open on top
 // of the tabs. Favorites, cart, orders, last delivery address and the
@@ -116,8 +115,7 @@ function findStoredOrder(orderNumber: string | null): Order | null {
   return stored.find((order) => order.orderNumber === orderNumber) ?? null;
 }
 
-// High Contrast colors are based on the original Gift Finder palette.
-
+// Soft High Contrast: preserve the original GiftFinder palette.
 function ensureHighContrastStyles(): void {
   if (typeof document === 'undefined') return;
 
@@ -128,176 +126,85 @@ function ensureHighContrastStyles(): void {
   styleEl.id = HIGH_CONTRAST_STYLE_ID;
 
   styleEl.textContent = `
-    /* =================================
-       1. Main page background
-    ================================= */
+    /* Main page background */
     html.high-contrast-mode,
     html.high-contrast-mode body,
     html.high-contrast-mode #root {
-      background-color: #241824 !important;
-      color: #FFF7FA !important;
+      background-color: #F0E5EC !important;
     }
 
-    /* App main surfaces */
-    html.high-contrast-mode main {
-      background-color: #2D2030 !important;
-      color: #FFF7FA !important;
+    html.high-contrast-mode #root > div {
+      background-color: #F0E5EC !important;
     }
 
-    /* =================================
-       2. Text readability
-    ================================= */
-    html.high-contrast-mode h1,
-    html.high-contrast-mode h2,
-    html.high-contrast-mode h3,
-    html.high-contrast-mode h4,
-    html.high-contrast-mode p,
-    html.high-contrast-mode label,
-    html.high-contrast-mode li,
-    html.high-contrast-mode span {
-      color: #FFF7FA;
+    /* Original pink background: slightly deeper */
+    html.high-contrast-mode [style*="rgb(255, 240, 243)"] {
+      background-color: #F3E5EA !important;
     }
 
-    html.high-contrast-mode h1,
-    html.high-contrast-mode h2,
-    html.high-contrast-mode h3,
-    html.high-contrast-mode h4 {
-      color: #FFE0E8 !important;
+    /* Original lavender surfaces: slightly deeper */
+    html.high-contrast-mode [style*="rgb(248, 243, 252)"] {
+      background-color: #EEE7F3 !important;
     }
 
-    /* =================================
-       3. Login and search input fields
-    ================================= */
+    /* White surfaces: soft tinted white */
+    html.high-contrast-mode [style*="rgb(255, 255, 255)"] {
+      background-color: #F5EFF6 !important;
+    }
+
+    /* Inputs and search fields */
     html.high-contrast-mode input,
     html.high-contrast-mode select,
     html.high-contrast-mode textarea {
-      background-color: #4B3653 !important;
-      color: #FFFFFF !important;
-      border: 2px solid #B99AD8 !important;
-      border-radius: 12px;
+      background-color: #F1EAF3 !important;
+      color: #4B2365 !important;
+      border-color: #7656A5 !important;
     }
 
     html.high-contrast-mode input::placeholder,
     html.high-contrast-mode textarea::placeholder {
-      color: #E0D2E8 !important;
+      color: #806D8C !important;
       opacity: 1 !important;
     }
 
     html.high-contrast-mode input:focus,
     html.high-contrast-mode select:focus,
     html.high-contrast-mode textarea:focus {
-      border-color: #FFDE66 !important;
-      outline: 2px solid rgba(255, 222, 102, 0.25) !important;
-    }
-
-    /* =================================
-       4. Cards and gift boxes
-    ================================= */
-    html.high-contrast-mode
-    ul[style*="grid-template-columns"] > li {
-      background-color: #38283D !important;
-      border: 1px solid #7656A5 !important;
-      border-radius: 18px !important;
-    }
-
-    /* White and lavender content boxes only */
-    html.high-contrast-mode
-    div[style*="background-color: rgb(255, 255, 255)"],
-    html.high-contrast-mode
-    div[style*="background-color: rgb(248, 243, 252)"] {
-      background-color: #38283D !important;
-      color: #FFF7FA !important;
       border-color: #7656A5 !important;
+      outline: 2px solid rgba(118, 86, 165, 0.2) !important;
     }
 
-    /* Gift card text */
-    html.high-contrast-mode li h2,
-    html.high-contrast-mode li h3 {
-      color: #FFE0E8 !important;
-    }
-
-    /* =================================
-       5. Gift Finder progress bar
-    ================================= */
+    /* Progress bar */
     html.high-contrast-mode [role="progressbar"] {
-      background-color: #51445A !important;
-      border: 1px solid #B99AD8 !important;
-      border-radius: 999px !important;
-      overflow: hidden;
+      background-color: #E2D8E8 !important;
+      border-color: #B9A9CF !important;
     }
 
     html.high-contrast-mode [role="progressbar"] > div {
-      background-color: #FFDE66 !important;
-      border-radius: 999px !important;
-      transition: width 200ms ease;
-    }
-
-    /* =================================
-       6. Buttons
-    ================================= */
-    html.high-contrast-mode
-    button:not(.contrast-toggle-btn) {
       background-color: #7656A5 !important;
-      color: #FFFFFF !important;
-      border: 2px solid #B99AD8 !important;
     }
 
-    /* Keep yellow buttons yellow */
-    html.high-contrast-mode
-    button[style*="background-color: rgb(255, 222, 102)"] {
-      background-color: #FFDE66 !important;
-      color: #241824 !important;
-      border-color: #FFDE66 !important;
+    /* Preserve original button colors */
+    html.high-contrast-mode button:not(.contrast-toggle-btn) {
+      filter: brightness(0.97);
     }
 
-    html.high-contrast-mode
-    button:not(.contrast-toggle-btn):hover {
-      background-color: #FFDE66 !important;
-      color: #241824 !important;
-    }
-
-    /* =================================
-       7. Links
-    ================================= */
+    /* Preserve link colors */
     html.high-contrast-mode a {
-      color: #FF9AAF !important;
+      filter: brightness(0.96);
     }
 
-    /* =================================
-       8. Preserve special colors
-    ================================= */
-    html.high-contrast-mode [style*="color: rgb(101, 191, 166)"] {
-      color: #65BFA6 !important;
-    }
-
-    html.high-contrast-mode [style*="color: rgb(180, 35, 58)"] {
-      color: #FF8A9B !important;
-    }
-
-    /* =================================
-       9. Disabled controls
-    ================================= */
-    html.high-contrast-mode button:disabled,
-    html.high-contrast-mode input:disabled {
-      background-color: #51445A !important;
-      color: #D8C5DE !important;
-      border-color: #82718D !important;
-    }
-
-    /* =================================
-       10. High Contrast toggle
-    ================================= */
+    /* High Contrast toggle */
     html.high-contrast-mode .contrast-toggle-btn {
       background-color: #FF6881 !important;
-      color: #241824 !important;
-      border: 2px solid #FFFFFF !important;
+      color: #4B2365 !important;
+      border: 2px solid #7656A5 !important;
       font-weight: 700 !important;
     }
   `;
 
   document.head.appendChild(styleEl);
 }
-
 
 export default function App() {
   const [user, setUser] = useState<AuthUser | null>(() => loadFromStorage(STORAGE_KEYS.user, null, isStoredUser));
@@ -503,7 +410,7 @@ export default function App() {
   const quickAddToCart = useCallback(
     (gift: Gift) => {
       setCart((previous) => addGiftToCart(previous, gift.id));
-      showToast(`${gift.name} added to cart`, 'View cart', goToCart);
+      showToast(\`\${gift.name} added to cart\`, 'View cart', goToCart);
     },
     [showToast, goToCart],
   );
@@ -513,7 +420,7 @@ export default function App() {
       const gift = getGiftById(item.giftId);
       const existed = findCartItem(cart, item.giftId) !== undefined;
       setCart((previous) => upsertCartItem(previous, item));
-      if (gift) showToast(existed ? `${gift.name} updated in your cart` : `${gift.name} added to cart`);
+      if (gift) showToast(existed ? \`\${gift.name} updated in your cart\` : \`\${gift.name} added to cart\`);
     },
     [cart, showToast],
   );
@@ -529,7 +436,7 @@ export default function App() {
       const removed = cart[index];
       const gift = getGiftById(giftId);
       setCart((previous) => removeCartItem(previous, giftId));
-      showToast(`${gift ? gift.name : 'Item'} removed from cart`, 'Undo', () => {
+      showToast(\`\${gift ? gift.name : 'Item'} removed from cart\`, 'Undo', () => {
         setCart((previous) => insertCartItemAt(previous, removed, index));
       });
     },
