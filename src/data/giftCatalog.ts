@@ -52,7 +52,7 @@ export const GIFT_CATALOG: Gift[] = [
       'Suitable for birthdays and special events',
       'A popular and loved choice',
     ],
-    image: 'https://articles.mthqf.com/wp-content/uploads/2025/02/1707929387.png',
+    image: 'https://images.unsplash.com/photo-1709662217659-c7966220219f?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=85&w=1200',
     fallbackEmoji: '🌸',
   },
   {
@@ -150,7 +150,7 @@ export const GIFT_CATALOG: Gift[] = [
       'Perfect for special occasions',
       'Beautiful gift box presentation',
     ],
-    image: 'https://www.thanksflowers.com/cdn/shop/files/Chocolates_cec25a4c-1150-471a-8cf9-77ba0dc13652.png?v=1745520405',
+    image: 'https://images.unsplash.com/photo-1687795097254-f019f9d7fd17?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=85&w=1200',
     fallbackEmoji: '🍫',
   },
   {
