@@ -1,9 +1,4 @@
 
-// App shell: AuthPage until sign-in, then the tabbed app (Home, Gift Finder,
-// Saved & Cart). Product Details, Checkout and Order Confirmation open on top
-// of the tabs. Favorites, cart, orders, last delivery address and the
-// signed-in user are kept in localStorage so a refresh doesn't lose them.
-
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { AuthPage } from './pages/AuthPage';
@@ -88,14 +83,22 @@ function isStoredBoolean(value: unknown): value is boolean {
 }
 
 function readHistoryGiftId(state: unknown): string | null {
-  if (typeof state === 'object' && state !== null && typeof (state as HistoryDetailState).giftFinderDetail === 'string') {
+  if (
+    typeof state === 'object' &&
+    state !== null &&
+    typeof (state as HistoryDetailState).giftFinderDetail === 'string'
+  ) {
     return (state as HistoryDetailState).giftFinderDetail;
   }
   return null;
 }
 
 function isHistoryCheckout(state: unknown): boolean {
-  return typeof state === 'object' && state !== null && (state as HistoryCheckoutState).giftFinderCheckout === true;
+  return (
+    typeof state === 'object' &&
+    state !== null &&
+    (state as HistoryCheckoutState).giftFinderCheckout === true
+  );
 }
 
 function readHistoryOrderNumber(state: unknown): string | null {
@@ -115,7 +118,8 @@ function findStoredOrder(orderNumber: string | null): Order | null {
   return stored.find((order) => order.orderNumber === orderNumber) ?? null;
 }
 
-// Soft High Contrast: preserve the original GiftFinder palette.
+/* Soft High Contrast: slightly deepen original surfaces without
+   replacing the GiftFinder palette or changing component behavior. */
 function ensureHighContrastStyles(): void {
   if (typeof document === 'undefined') return;
 
@@ -126,44 +130,49 @@ function ensureHighContrastStyles(): void {
   styleEl.id = HIGH_CONTRAST_STYLE_ID;
 
   styleEl.textContent = `
-    /* Main page background */
     html.high-contrast-mode,
-    html.high-contrast-mode body,
+    html.high-contrast-mode body {
+      background-color: #F0E8ED !important;
+    }
+
     html.high-contrast-mode #root {
-      background-color: #F0E5EC !important;
+      background-color: #F0E8ED !important;
+      color: #4B2365;
     }
 
-    html.high-contrast-mode #root > div {
-      background-color: #F0E5EC !important;
+    /* Original pink page background */
+    html.high-contrast-mode [style*="#FFF0F3"],
+    html.high-contrast-mode [style*="#fff0f3"],
+    html.high-contrast-mode [style*="255, 240, 243"] {
+      background-color: #F0E3E9 !important;
     }
 
-    /* Original pink background: slightly deeper */
-    html.high-contrast-mode [style*="rgb(255, 240, 243)"] {
-      background-color: #F3E5EA !important;
+    /* Original lavender surfaces */
+    html.high-contrast-mode [style*="#F8F3FC"],
+    html.high-contrast-mode [style*="#f8f3fc"],
+    html.high-contrast-mode [style*="248, 243, 252"] {
+      background-color: #ECE5F1 !important;
     }
 
-    /* Original lavender surfaces: slightly deeper */
-    html.high-contrast-mode [style*="rgb(248, 243, 252)"] {
-      background-color: #EEE7F3 !important;
-    }
-
-    /* White surfaces: soft tinted white */
-    html.high-contrast-mode [style*="rgb(255, 255, 255)"] {
-      background-color: #F5EFF6 !important;
+    /* Original white surfaces: gently tinted, not dark */
+    html.high-contrast-mode [style*="#FFFFFF"],
+    html.high-contrast-mode [style*="#ffffff"],
+    html.high-contrast-mode [style*="255, 255, 255"] {
+      background-color: #F7F2F7 !important;
     }
 
     /* Inputs and search fields */
     html.high-contrast-mode input,
     html.high-contrast-mode select,
     html.high-contrast-mode textarea {
-      background-color: #F1EAF3 !important;
+      background-color: #F0EAF2 !important;
       color: #4B2365 !important;
       border-color: #7656A5 !important;
     }
 
     html.high-contrast-mode input::placeholder,
     html.high-contrast-mode textarea::placeholder {
-      color: #806D8C !important;
+      color: #796887 !important;
       opacity: 1 !important;
     }
 
@@ -171,27 +180,30 @@ function ensureHighContrastStyles(): void {
     html.high-contrast-mode select:focus,
     html.high-contrast-mode textarea:focus {
       border-color: #7656A5 !important;
-      outline: 2px solid rgba(118, 86, 165, 0.2) !important;
+      outline: 2px solid rgba(118, 86, 165, 0.18) !important;
     }
 
-    /* Progress bar */
+    /* Progress track */
     html.high-contrast-mode [role="progressbar"] {
-      background-color: #E2D8E8 !important;
-      border-color: #B9A9CF !important;
+      background-color: #DED5E5 !important;
+      border: 1px solid #B9A9CF !important;
+      overflow: hidden;
     }
 
+    /* Progress fill */
     html.high-contrast-mode [role="progressbar"] > div {
       background-color: #7656A5 !important;
     }
 
-    /* Preserve original button colors */
-    html.high-contrast-mode button:not(.contrast-toggle-btn) {
-      filter: brightness(0.97);
+    /* Slightly deepen purple and pink surfaces only */
+    html.high-contrast-mode [style*="#7656A5"],
+    html.high-contrast-mode [style*="#7656a5"] {
+      border-color: #684994;
     }
 
-    /* Preserve link colors */
-    html.high-contrast-mode a {
-      filter: brightness(0.96);
+    /* Keep original button colors */
+    html.high-contrast-mode button:not(.contrast-toggle-btn) {
+      filter: brightness(0.97);
     }
 
     /* High Contrast toggle */
@@ -207,28 +219,46 @@ function ensureHighContrastStyles(): void {
 }
 
 export default function App() {
-  const [user, setUser] = useState<AuthUser | null>(() => loadFromStorage(STORAGE_KEYS.user, null, isStoredUser));
+  const [user, setUser] = useState<AuthUser | null>(() =>
+    loadFromStorage(STORAGE_KEYS.user, null, isStoredUser),
+  );
+
   const [favorites, setFavorites] = useState<string[]>(() =>
     loadFromStorage(STORAGE_KEYS.favorites, [], isStringArray),
   );
-  const [cart, setCart] = useState<CartItem[]>(() => loadFromStorage(STORAGE_KEYS.cart, [], isCartItemArray));
-  const [orders, setOrders] = useState<Order[]>(() => loadFromStorage(STORAGE_KEYS.orders, [], isOrderArray));
+
+  const [cart, setCart] = useState<CartItem[]>(() =>
+    loadFromStorage(STORAGE_KEYS.cart, [], isCartItemArray),
+  );
+
+  const [orders, setOrders] = useState<Order[]>(() =>
+    loadFromStorage(STORAGE_KEYS.orders, [], isOrderArray),
+  );
+
   const [lastDelivery, setLastDelivery] = useState<DeliveryDetails | null>(() =>
     loadFromStorage(STORAGE_KEYS.lastDelivery, null, isDeliveryDetails),
   );
+
   const [highContrast, setHighContrast] = useState<boolean>(() =>
     loadFromStorage(STORAGE_KEYS.highContrast, false, isStoredBoolean),
   );
+
   const [tab, setTab] = useState<AppTab>('home');
   const [savedSection, setSavedSection] = useState<SavedCartSection>('cart');
+
   const [detail, setDetail] = useState<DetailState | null>(() => {
     const giftId = readHistoryGiftId(window.history.state);
     return giftId && getGiftById(giftId) ? { giftId } : null;
   });
-  const [checkoutOpen, setCheckoutOpen] = useState<boolean>(() => isHistoryCheckout(window.history.state));
+
+  const [checkoutOpen, setCheckoutOpen] = useState<boolean>(() =>
+    isHistoryCheckout(window.history.state),
+  );
+
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(() =>
     findStoredOrder(readHistoryOrderNumber(window.history.state)),
   );
+
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const returnScrollY = useRef<number | null>(null);
@@ -236,8 +266,7 @@ export default function App() {
   const errorCountRef = useRef(0);
   const autoEnabledRef = useRef(false);
 
-  // ----- Persistence & High Contrast -----
-
+  /* Persistence */
   useEffect(() => saveToStorage(STORAGE_KEYS.user, user), [user]);
   useEffect(() => saveToStorage(STORAGE_KEYS.favorites, favorites), [favorites]);
   useEffect(() => saveToStorage(STORAGE_KEYS.cart, cart.length > 0 ? cart : null), [cart]);
@@ -245,33 +274,37 @@ export default function App() {
   useEffect(() => saveToStorage(STORAGE_KEYS.lastDelivery, lastDelivery), [lastDelivery]);
   useEffect(() => saveToStorage(STORAGE_KEYS.highContrast, highContrast), [highContrast]);
 
+  /* High Contrast mode */
   useEffect(() => {
     ensureHighContrastStyles();
+
     const root = document.documentElement;
     const body = document.body;
-    if (highContrast) {
-      root.classList.add('high-contrast-mode');
-      body.classList.add('high-contrast-mode');
-    } else {
-      root.classList.remove('high-contrast-mode');
-      body.classList.remove('high-contrast-mode');
-    }
+
+    root.classList.toggle('high-contrast-mode', highContrast);
+    body.classList.toggle('high-contrast-mode', highContrast);
   }, [highContrast]);
 
-  // ----- Toasts -----
-
+  /* Toasts */
   const dismissToast = useCallback(() => setToast(null), []);
 
-  const showToast = useCallback((text: string, actionLabel?: string, onAction?: () => void) => {
-    setToast({ id: Date.now(), text, actionLabel, onAction });
-  }, []);
+  const showToast = useCallback(
+    (text: string, actionLabel?: string, onAction?: () => void) => {
+      setToast({ id: Date.now(), text, actionLabel, onAction });
+    },
+    [],
+  );
 
-  // ----- Auto-enable High Contrast on repeated errors / friction -----
-
+  /* Auto-enable High Contrast on repeated errors */
   useEffect(() => {
     const registerError = () => {
       errorCountRef.current += 1;
-      if (!highContrast && !autoEnabledRef.current && errorCountRef.current >= AUTO_CONTRAST_ERROR_THRESHOLD) {
+
+      if (
+        !highContrast &&
+        !autoEnabledRef.current &&
+        errorCountRef.current >= AUTO_CONTRAST_ERROR_THRESHOLD
+      ) {
         autoEnabledRef.current = true;
         setHighContrast(true);
         showToast('High Contrast enabled automatically after repeated errors.');
@@ -280,18 +313,19 @@ export default function App() {
 
     const handleInvalid = (event: Event) => {
       const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')) {
+
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'SELECT' ||
+          target.tagName === 'TEXTAREA')
+      ) {
         registerError();
       }
     };
 
-    const handleWindowError = () => {
-      registerError();
-    };
-
-    const handleUnhandledRejection = () => {
-      registerError();
-    };
+    const handleWindowError = () => registerError();
+    const handleUnhandledRejection = () => registerError();
 
     document.addEventListener('invalid', handleInvalid, true);
     window.addEventListener('error', handleWindowError);
@@ -312,27 +346,29 @@ export default function App() {
     });
   }, [showToast]);
 
-  // ----- Browser back/forward -----
-
+  /* Browser back/forward */
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
       const giftId = readHistoryGiftId(event.state);
+
       setDetail(giftId && getGiftById(giftId) ? { giftId } : null);
       setCheckoutOpen(isHistoryCheckout(event.state));
       setConfirmedOrder(findStoredOrder(readHistoryOrderNumber(event.state)));
     };
+
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // ----- Scroll + focus when the screen changes -----
-
+  /* Scroll and focus */
   useEffect(() => {
     if (!hasMounted.current) {
       hasMounted.current = true;
       return;
     }
+
     const overlayOpen = confirmedOrder !== null || checkoutOpen || detail !== null;
+
     if (overlayOpen) {
       window.scrollTo({ top: 0 });
     } else if (returnScrollY.current !== null) {
@@ -341,16 +377,18 @@ export default function App() {
     } else {
       window.scrollTo({ top: 0 });
     }
+
     let headingId = PAGE_TITLE_IDS[tab];
+
     if (confirmedOrder) headingId = 'confirmation-title';
     else if (checkoutOpen) headingId = 'checkout-title';
     else if (detail) headingId = 'details-title';
+
     const heading = document.getElementById(headingId);
     if (heading) heading.focus({ preventScroll: true });
   }, [tab, detail, checkoutOpen, confirmedOrder]);
 
-  // ----- Navigation -----
-
+  /* Navigation */
   const closeDetails = useCallback(() => {
     if (readHistoryGiftId(window.history.state)) {
       window.history.back();
@@ -362,6 +400,7 @@ export default function App() {
   const openGift = useCallback((gift: Gift, match?: GiftMatch) => {
     returnScrollY.current = window.scrollY;
     setDetail({ giftId: gift.id, match });
+
     const state: HistoryDetailState = { giftFinderDetail: gift.id };
     window.history.pushState(state, '');
   }, []);
@@ -380,8 +419,7 @@ export default function App() {
     changeTab('saved');
   }, [changeTab]);
 
-  // ----- Auth -----
-
+  /* Authentication */
   const handleAuthSuccess = useCallback((nextUser: AuthUser) => {
     setUser(nextUser);
     setTab('home');
@@ -397,20 +435,20 @@ export default function App() {
     setToast(null);
   }, []);
 
-  // ----- Favorites -----
-
+  /* Favorites */
   const toggleFavorite = useCallback((giftId: string) => {
     setFavorites((previous) =>
-      previous.includes(giftId) ? previous.filter((id) => id !== giftId) : [...previous, giftId],
+      previous.includes(giftId)
+        ? previous.filter((id) => id !== giftId)
+        : [...previous, giftId],
     );
   }, []);
 
-  // ----- Cart -----
-
+  /* Cart */
   const quickAddToCart = useCallback(
     (gift: Gift) => {
       setCart((previous) => addGiftToCart(previous, gift.id));
-      showToast(\`\${gift.name} added to cart\`, 'View cart', goToCart);
+      showToast(`${gift.name} added to cart`, 'View cart', goToCart);
     },
     [showToast, goToCart],
   );
@@ -419,40 +457,55 @@ export default function App() {
     (item: CartItem) => {
       const gift = getGiftById(item.giftId);
       const existed = findCartItem(cart, item.giftId) !== undefined;
+
       setCart((previous) => upsertCartItem(previous, item));
-      if (gift) showToast(existed ? \`\${gift.name} updated in your cart\` : \`\${gift.name} added to cart\`);
+
+      if (gift) {
+        showToast(
+          existed
+            ? `${gift.name} updated in your cart`
+            : `${gift.name} added to your cart`,
+        );
+      }
     },
     [cart, showToast],
   );
 
-  const changeCartItem = useCallback((giftId: string, changes: Partial<Omit<CartItem, 'giftId'>>) => {
-    setCart((previous) => updateCartItem(previous, giftId, changes));
-  }, []);
+  const changeCartItem = useCallback(
+    (giftId: string, changes: Partial<Omit<CartItem, 'giftId'>>) => {
+      setCart((previous) => updateCartItem(previous, giftId, changes));
+    },
+    [],
+  );
 
   const removeFromCart = useCallback(
     (giftId: string) => {
       const index = cart.findIndex((item) => item.giftId === giftId);
       if (index === -1) return;
+
       const removed = cart[index];
       const gift = getGiftById(giftId);
+
       setCart((previous) => removeCartItem(previous, giftId));
-      showToast(\`\${gift ? gift.name : 'Item'} removed from cart\`, 'Undo', () => {
+
+      showToast(`${gift ? gift.name : 'Item'} removed from cart`, 'Undo', () => {
         setCart((previous) => insertCartItemAt(previous, removed, index));
       });
     },
     [cart, showToast],
   );
 
-  // ----- Checkout -----
-
+  /* Checkout */
   const openCheckout = useCallback(() => {
     if (cart.length === 0) {
       showToast('Your cart is empty. Add a gift first.');
       return;
     }
+
     setToast(null);
     returnScrollY.current = null;
     setCheckoutOpen(true);
+
     const state: HistoryCheckoutState = { giftFinderCheckout: true };
     window.history.pushState(state, '');
   }, [cart.length, showToast]);
@@ -470,13 +523,18 @@ export default function App() {
       const order = createOrder(cart, delivery, payment, {
         existingNumbers: orders.map((item) => item.orderNumber),
       });
+
       setOrders((previous) => [order, ...previous].slice(0, MAX_STORED_ORDERS));
       setLastDelivery(delivery);
       setCart([]);
       setSavedSection('cart');
       setConfirmedOrder(order);
       setCheckoutOpen(false);
-      const state: HistoryConfirmationState = { giftFinderConfirmation: order.orderNumber };
+
+      const state: HistoryConfirmationState = {
+        giftFinderConfirmation: order.orderNumber,
+      };
+
       window.history.replaceState(state, '');
     },
     [cart, orders],
@@ -506,8 +564,7 @@ export default function App() {
     </button>
   );
 
-  // ----- Render -----
-
+  /* Render */
   if (!user) {
     return (
       <>
@@ -519,15 +576,27 @@ export default function App() {
   }
 
   const detailGift = detail ? getGiftById(detail.giftId) : undefined;
-  const overlayOpen = confirmedOrder !== null || checkoutOpen || detailGift !== undefined;
+  const overlayOpen =
+    confirmedOrder !== null || checkoutOpen || detailGift !== undefined;
   const cartCount = getCartCount(cart);
 
   let overlay: ReactNode = null;
+
   if (confirmedOrder) {
-    overlay = <OrderConfirmationPage order={confirmedOrder} onBackToHome={leaveConfirmation} />;
+    overlay = (
+      <OrderConfirmationPage
+        order={confirmedOrder}
+        onBackToHome={leaveConfirmation}
+      />
+    );
   } else if (checkoutOpen) {
     overlay = (
-      <CheckoutPage cart={cart} savedDelivery={lastDelivery} onBack={closeCheckout} onPlaceOrder={placeOrder} />
+      <CheckoutPage
+        cart={cart}
+        savedDelivery={lastDelivery}
+        onBack={closeCheckout}
+        onPlaceOrder={placeOrder}
+      />
     );
   } else if (detail && detailGift) {
     overlay = (
@@ -593,9 +662,19 @@ export default function App() {
         </div>
       </main>
 
-      {!overlayOpen && <BottomNav activeTab={tab} onTabChange={changeTab} cartCount={cartCount} />}
+      {!overlayOpen && (
+        <BottomNav
+          activeTab={tab}
+          onTabChange={changeTab}
+          cartCount={cartCount}
+        />
+      )}
 
-      <Toast message={toast} onDismiss={dismissToast} bottomOffset={overlayOpen ? 104 : 92} />
+      <Toast
+        message={toast}
+        onDismiss={dismissToast}
+        bottomOffset={overlayOpen ? 104 : 92}
+      />
     </div>
   );
 }
