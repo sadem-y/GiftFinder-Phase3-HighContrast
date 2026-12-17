@@ -86,7 +86,7 @@ export default function ProductDetailsPage({
   const primaryLabel = justSaved ? 'Proceed to Cart' : inCart ? 'Update Cart' : 'Add to Cart';
 
   return (
-    <div style={styles.page}>
+    <div className="giftfinder-product-page" style={styles.page}>
       <div style={styles.column}>
         <div style={styles.topBar}>
           <button type="button" onClick={onBack} style={styles.backButton}>
