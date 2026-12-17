@@ -11,6 +11,7 @@ export interface GiftImageProps {
   height?: number;
   borderRadius?: number;
   showBadge?: boolean;
+  fit?: 'cover' | 'contain';
 }
 
 type LoadState = 'loading' | 'loaded' | 'error';
@@ -38,6 +39,7 @@ export function GiftImage({
   height = 130,
   borderRadius = 14,
   showBadge = true,
+  fit = 'cover',
 }: GiftImageProps) {
   const candidates = useMemo(() => buildCandidateSources(gift.image), [gift.image]);
   const [candidateIndex, setCandidateIndex] = useState<number>(0);
