@@ -125,27 +125,27 @@ function ensureHighContrastStyles(): void {
   styleEl.id = HIGH_CONTRAST_STYLE_ID;
 
   styleEl.textContent = `
-    /* Soft Plum & Pink palette: preserve the original layout and spacing */
+    /* Richer, balanced plum palette for High Contrast only */
     html.high-contrast-mode,
     html.high-contrast-mode body,
     html.high-contrast-mode #root,
     html.high-contrast-mode main {
-      background-color: #F8EDF2 !important;
-      color: #4B2365 !important;
+      background-color: #F2E5EC !important;
+      color: #42214F !important;
     }
 
-    /* Hero: a soft lavender surface, never a dark banner */
+    /* Hero gets a visible muted-lavender surface, not a near-black block */
     html.high-contrast-mode section[aria-labelledby="home-banner-title"] {
-      background-color: #EADCEB !important;
-      color: #4B2365 !important;
+      background-color: #DCC9E0 !important;
+      color: #42214F !important;
       border: 0 !important;
       box-shadow: none !important;
     }
     html.high-contrast-mode section[aria-labelledby="home-banner-title"] * {
-      color: #4B2365 !important;
+      color: #42214F !important;
     }
 
-    /* Filter headings and rows: remove the dark rectangular bars */
+    /* Keep filter/category areas open: no dark rectangular bars */
     html.high-contrast-mode [role="group"],
     html.high-contrast-mode [aria-labelledby^="filter-"] + div {
       background: transparent !important;
@@ -153,7 +153,7 @@ function ensureHighContrastStyles(): void {
       box-shadow: none !important;
     }
 
-    /* Clear, consistent plum typography on the pale page */
+    /* Stronger readable typography */
     html.high-contrast-mode main,
     html.high-contrast-mode main p,
     html.high-contrast-mode main span,
@@ -164,24 +164,24 @@ function ensureHighContrastStyles(): void {
     html.high-contrast-mode main h3,
     html.high-contrast-mode main h4,
     html.high-contrast-mode main strong {
-      color: #4B2365 !important;
+      color: #42214F !important;
     }
     html.high-contrast-mode section[aria-labelledby="home-banner-title"] *,
     html.high-contrast-mode section[aria-labelledby="home-banner-title"] h2 {
-      color: #4B2365 !important;
+      color: #42214F !important;
     }
 
-    /* Buttons and category chips: medium plum, with a deeper selected state */
+    /* Richer plum buttons with white text */
     html.high-contrast-mode button:not(.contrast-toggle-btn):not([aria-label="Search"]) {
-      background-color: #7656A5 !important;
+      background-color: #68458B !important;
       color: #FFFFFF !important;
-      border-color: #B99AD0 !important;
+      border-color: #A98ABF !important;
       box-shadow: none !important;
     }
     html.high-contrast-mode button[aria-pressed="true"]:not(.contrast-toggle-btn) {
-      background-color: #654782 !important;
+      background-color: #52336F !important;
       color: #FFFFFF !important;
-      border-color: #654782 !important;
+      border-color: #52336F !important;
     }
     html.high-contrast-mode button[aria-label="Search"] {
       background-color: transparent !important;
@@ -190,67 +190,67 @@ function ensureHighContrastStyles(): void {
     }
     html.high-contrast-mode button[aria-label="Search"] svg,
     html.high-contrast-mode button[aria-label="Search"] svg * {
-      stroke: #7656A5 !important;
-      color: #7656A5 !important;
+      stroke: #68458B !important;
+      color: #68458B !important;
     }
 
-    /* Navigation uses the same palette, without heavy outlines */
+    /* Navigation matches the richer palette without heavy outlines */
     html.high-contrast-mode nav[aria-label="Main"] ul {
-      background-color: #EADCEB !important;
-      border: 1px solid #C9B2D4 !important;
+      background-color: #E4D4E8 !important;
+      border: 1px solid #BFA8CC !important;
       box-shadow: none !important;
     }
     html.high-contrast-mode nav[aria-label="Main"] button {
-      background-color: #7656A5 !important;
+      background-color: #68458B !important;
       color: #FFFFFF !important;
-      border-color: #B99AD0 !important;
+      border-color: #A98ABF !important;
     }
     html.high-contrast-mode nav[aria-label="Main"] button[aria-current="page"] {
-      background-color: #654782 !important;
+      background-color: #52336F !important;
       color: #FFFFFF !important;
-      border-color: #654782 !important;
+      border-color: #52336F !important;
     }
 
-    /* Writing fields remain white and easy to read */
+    /* Writing fields stay white, with darker text and clearer borders */
     html.high-contrast-mode input,
     html.high-contrast-mode select,
     html.high-contrast-mode textarea {
       background-color: #FFFFFF !important;
-      color: #4B3650 !important;
-      border: 2px solid #9874B6 !important;
-      caret-color: #654782 !important;
+      color: #42214F !important;
+      border: 2px solid #8662A4 !important;
+      caret-color: #52336F !important;
     }
     html.high-contrast-mode input::placeholder,
     html.high-contrast-mode textarea::placeholder,
     html.high-contrast-mode select:invalid {
-      color: #6B5874 !important;
+      color: #705B78 !important;
       opacity: 1 !important;
     }
     html.high-contrast-mode input:focus,
     html.high-contrast-mode select:focus,
     html.high-contrast-mode textarea:focus {
-      outline: 2px solid #7656A5 !important;
+      outline: 2px solid #68458B !important;
       outline-offset: 2px !important;
     }
 
     html.high-contrast-mode a {
-      color: #654782 !important;
+      color: #52336F !important;
     }
     html.high-contrast-mode button:not(.contrast-toggle-btn):hover,
     html.high-contrast-mode a:hover {
       filter: brightness(0.96);
     }
     html.high-contrast-mode .contrast-toggle-btn {
-      background-color: #FF6881 !important;
-      color: #38283D !important;
+      background-color: #E95D7A !important;
+      color: #FFFFFF !important;
       border: 2px solid #FFFFFF !important;
       font-weight: 700 !important;
     }
     html.high-contrast-mode button:disabled,
     html.high-contrast-mode input:disabled {
-      background-color: #EADCEB !important;
-      color: #6B5874 !important;
-      border-color: #C9B2D4 !important;
+      background-color: #E4D4E8 !important;
+      color: #705B78 !important;
+      border-color: #BFA8CC !important;
     }
   `;
 
