@@ -127,7 +127,7 @@ export function GiftImage({
         style={{
           width: '100%',
           height: '100%',
-          objectFit: 'cover',
+          objectFit: fit,
           display: 'block',
           opacity: state === 'loaded' ? 1 : 0,
           transition: 'opacity 200ms ease',
