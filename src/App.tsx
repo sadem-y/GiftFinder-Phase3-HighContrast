@@ -211,13 +211,18 @@ function ensureHighContrastStyles(): void {
       border-color: #52336F !important;
     }
     /* Keep intentionally transparent button wrappers transparent across every page. */
-    html.high-contrast-mode button[style*="background: transparent"],
-    html.high-contrast-mode button[style*="background-color: transparent"] {
+    html.high-contrast-mode button:not(.contrast-toggle-btn):not([aria-label="Search"])[style*="background: transparent"],
+    html.high-contrast-mode button:not(.contrast-toggle-btn):not([aria-label="Search"])[style*="background-color: transparent"] {
       background: transparent !important;
       background-color: transparent !important;
       color: #42214F !important;
       border-color: transparent !important;
       box-shadow: none !important;
+    }
+
+    /* Preserve soft, rounded geometry for all filled controls in High Contrast. */
+    html.high-contrast-mode button:not(.contrast-toggle-btn) {
+      border-radius: 12px;
     }
     html.high-contrast-mode button[aria-label="Search"] {
       background-color: transparent !important;
