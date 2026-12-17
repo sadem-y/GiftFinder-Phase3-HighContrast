@@ -387,10 +387,10 @@ const styles = {
     fontWeight: 700,
   },
   filterLabel: {
-    margin: '0 0 6px',
-    fontSize: 13,
-    fontWeight: 600,
-    color: COLORS.mutedText,
+    margin: '0 0 8px',
+    fontSize: 16,
+    fontWeight: 800,
+    color: COLORS.ink,
   },
   pillRow: {
     display: 'flex',
