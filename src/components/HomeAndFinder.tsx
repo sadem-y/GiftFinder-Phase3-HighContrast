@@ -226,7 +226,7 @@ export function HomeView({
                 <div onClick={() => onSelectProduct(item)} style={{ cursor: 'pointer', flex: 1 }}>
                   <span style={{ fontSize: '11px', fontWeight: 700, color: '#7656A5' }}>{item.badge}</span>
                   <h4 style={{ margin: '4px 0', fontSize: '16px', fontFamily: "'Poppins', sans-serif" }}>{item.name}</h4>
-                  <p style={{ margin: 0, fontSize: '13px', color: '#482469' }}>
+                  <p style={{ margin: 0, fontSize: '13px', color: '#51485C' }}>
                     {item.price} SAR • ★ {item.rating} ({item.reviewsCount})
                   </p>
                 </div>
@@ -336,7 +336,7 @@ export function GiftFinderView({ onSelectProduct }: GiftFinderViewProps) {
           onChange={(e) => setBudget(Number(e.target.value))}
           style={{ width: '100%' }}
         />
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#482469' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#51485C' }}>
           <span>0 SAR</span>
           <span>1000 SAR</span>
         </div>
@@ -352,7 +352,7 @@ export function GiftFinderView({ onSelectProduct }: GiftFinderViewProps) {
 
       {showResults && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '6px' }}>
-          <p style={{ margin: 0, fontSize: '13px', color: '#482469' }}>
+          <p style={{ margin: 0, fontSize: '13px', color: '#51485C' }}>
             Matches for <strong>{recipient}</strong> • <strong>{occasion}</strong> • <strong>{ageGroup}</strong> (up to {budget} SAR):
           </p>
           {displayResults.map((gift) => (
