@@ -12,7 +12,7 @@ export const COLORS = {
   errorText: '#B4233A', // error message text (passes 4.5:1 on white and #FFF0F3)
   errorBorder: '#E53950', // error input borders and icons
   white: '#FFFFFF',
-  mutedText: '#482469', // secondary text
+  mutedText: '#51485C', // secondary text
   inputBorder: '#7656A5',
   disabled: '#B9A9CF',
 } as const;
