@@ -69,7 +69,7 @@ export function GiftImage({
     height,
     borderRadius,
     overflow: 'hidden',
-    background: `linear-gradient(135deg, ${COLORS.pinkBg} 0%, ${COLORS.lavenderBg} 100%)`,
+    background: COLORS.white,
   };
 
   if (state === 'error' || !currentSrc) {
